@@ -1,0 +1,82 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Sepetim — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container container--md" style="padding-top:2.5rem;padding-bottom:4rem">
+  <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:2rem">🛒 Sepetim</h1>
+
+  {% if cart is empty %}
+    <div class="text-center" style="padding:4rem 0">
+      <p style="font-size:3rem;margin-bottom:1rem">🛒</p>
+      <p class="text-muted">Sepetiniz boş.</p>
+      <a href="/" class="btn btn--primary mt-2">Alışverişe Başla</a>
+    </div>
+  {% else %}
+    <div class="cart-layout">
+      <div>
+        {% for item in cart %}
+          <div class="cart-item">
+            <div>
+              <div class="cart-item__name"><a href="/products/{{ item.slug }}">{{ item.product_name }}</a></div>
+              <div class="cart-item__meta">{{ item.package_qty }} Adetlik Paket × {{ item.qty }}</div>
+              {% if item.delivery is defined and item.delivery != '' %}
+                <div class="cart-item__meta" style="color:var(--text-2);margin-top:.2rem">
+                  Teslimat: {{ item.delivery }}
+                </div>
+              {% endif %}
+            </div>
+            <div style="text-align:right">
+              <div class="cart-item__price">${{ (item.price_usd * item.qty)|number_format(2) }}</div>
+              <form action="/cart/remove" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="package_id" value="{{ item.package_id }}">
+                <button class="btn btn--ghost btn--sm">Kaldır</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+
+        {# Promo code #}
+        <div class="checkout-panel" style="margin-top:1.5rem">
+          <h3 class="section-title">Promosyon Kodu</h3>
+          {% if promo %}
+            <div class="alert alert--success">
+              ✓ <strong>{{ promo.code }}</strong> uygulandı
+              {% if promo.type == 'percentage' %}(-%{{ promo.value|number_format(0) }}){% else %}(-${{ promo.value|number_format(2) }}){% endif %}
+            </div>
+            <form action="/cart/remove-promo" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn btn--ghost btn--sm">Kodu Kaldır</button>
+            </form>
+          {% else %}
+            <form action="/cart/apply-promo" method="post" style="display:flex;gap:.75rem">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="text" name="promo_code" class="form-input" placeholder="Kod girin..." style="flex:1">
+              <button class="btn btn--ghost">Uygula</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="checkout-panel">
+        <h3 class="section-title">Özet</h3>
+        <div class="cart-summary-row">
+          <span>Ara Toplam</span><span>${{ subtotal|number_format(2) }}</span>
+        </div>
+        {% if discount > 0 %}
+          <div class="cart-summary-row cart-summary-row--discount">
+            <span>İndirim</span><span>-${{ discount|number_format(2) }}</span>
+          </div>
+        {% endif %}
+        <div class="cart-summary-row cart-summary-row--total">
+          <span>Toplam</span><span>${{ total|number_format(2) }}</span>
+        </div>
+        <div style="margin-top:1.5rem">
+          <a href="/checkout" class="btn btn--primary btn--block btn--lg">Ödemeye Geç →</a>
+          <a href="/" class="btn btn--ghost btn--block mt-1">Alışverişe Devam</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

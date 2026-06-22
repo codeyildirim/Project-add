@@ -1,0 +1,64 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}2FA Kurulumu{% endblock %}
+
+{% set active_nav = '2fa' %}
+{% block topbar_title %}2FA Kurulumu{% endblock %}
+{% block content %}
+  <h1 style="font-size:1.5rem;font-weight:700;margin-bottom:.25rem">🔐 2FA Kurulumu</h1>
+  <p style="color:var(--text-2);margin-bottom:2rem">
+    Authenticator uygulamanızla (Google Authenticator, Authy vb.) QR kodu okutun,
+    ardından aldığınız 6 haneli kodu girerek etkinleştirin.
+  </p>
+
+  {% if flash_error %}
+    <div class="demo-banner" style="margin-bottom:1.25rem;border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.08)">
+      <span class="demo-banner__icon">⚠️</span>
+      <span>{{ flash_error }}</span>
+    </div>
+  {% endif %}
+
+  {# QR Code — locally generated SVG data URI, no external request #}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem;text-align:center">
+    <img src="{{ qr_svg }}" alt="2FA QR Kodu" width="200" height="200"
+         style="border-radius:8px;border:4px solid #fff">
+    <p style="margin:.75rem 0 .25rem;font-size:.8rem;color:var(--text-2)">QR okutamazsanız secret'ı elle girin:</p>
+    <code style="
+      display:inline-block;padding:.4rem .8rem;border-radius:8px;
+      background:var(--bg);font-size:.9rem;letter-spacing:.2em;
+      color:var(--accent);border:1px solid var(--border)
+    ">{{ secret }}</code>
+  </div>
+
+  {# Verification form #}
+  <form action="/manage/profile/2fa-setup" method="post"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label class="form-label" for="totp_code">Uygulamadaki Kod (Doğrulama)</label>
+      <input
+        id="totp_code"
+        type="text"
+        name="totp_code"
+        class="form-control"
+        inputmode="numeric"
+        pattern="\d{6}"
+        maxlength="6"
+        autocomplete="one-time-code"
+        autofocus
+        required
+        placeholder="000000"
+        style="letter-spacing:.35em;font-size:1.4rem;text-align:center"
+      >
+    </div>
+
+    <button type="submit" class="btn btn--primary" style="width:100%">
+      ✓ 2FA'yı Etkinleştir
+    </button>
+  </form>
+
+  <p style="text-align:center;margin-top:1.25rem;font-size:.8rem;color:var(--text-2)">
+    <a href="/manage" style="color:var(--text-2)">← Panele dön</a>
+  </p>
+
+{% endblock %}

@@ -1,0 +1,360 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}PWA Yönetimi — {{ app_name }}{% endblock %}
+{% set active_nav = 'pwa' %}
+{% block topbar_title %}PWA Yönetimi{% endblock %}
+{% block content %}
+
+<style>
+  /* ── iPhone Mockup ────────────────────────────── */
+  .phone-mockup {
+    width: 180px;
+    height: 390px;
+    border-radius: 32px;
+    border: 3px solid var(--border);
+    background: #000;
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,.25);
+  }
+  .phone-mockup__notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 22px;
+    background: #000;
+    border-radius: 0 0 16px 16px;
+    z-index: 3;
+  }
+  .phone-mockup__screen {
+    position: absolute;
+    inset: 3px;
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phone-mockup__screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .phone-mockup__placeholder {
+    color: var(--text-2);
+    font-size: .75rem;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  /* ── Status table ───────────────────────────── */
+  .pwa-status-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .pwa-status-table tr + tr td {
+    border-top: 1px solid var(--border);
+  }
+  .pwa-status-table td {
+    padding: .65rem .8rem;
+    font-size: .875rem;
+  }
+  .pwa-status-table td:first-child {
+    font-weight: 600;
+    color: var(--text-2);
+    width: 40%;
+    white-space: nowrap;
+  }
+  .pwa-status-table td:last-child {
+    color: var(--text);
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: .4rem;
+    vertical-align: middle;
+  }
+  .status-dot--green  { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,.4); }
+  .status-dot--red    { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,.4); }
+  .status-dot--yellow { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,.4); }
+
+  .color-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: .35rem;
+    border: 1px solid rgba(255,255,255,.15);
+  }
+
+  .info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    background: rgba(59,130,246,.08);
+    border: 1px solid rgba(59,130,246,.2);
+    font-size: .8rem;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .info-note__icon {
+    flex-shrink: 0;
+    font-size: 1rem;
+    margin-top: .1rem;
+  }
+</style>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+  <div>
+    <h1 style="font-size:1.5rem;font-weight:700;margin:0 0 .2rem">📱 PWA Yönetimi</h1>
+    <p class="text-muted text-sm" style="margin:0">Uygulama görünümü, bildirimler ve kurulum istatistikleri.</p>
+  </div>
+</div>
+
+{# ── Flash ── #}
+{% if flash_success %}
+  <div class="demo-banner" style="margin-bottom:1rem;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)">
+    <span>✅</span><span>{{ flash_success }}</span>
+  </div>
+{% endif %}
+{% if flash_error %}
+  <div class="demo-banner" style="margin-bottom:1rem;border-color:rgba(255,68,68,.3);background:rgba(255,68,68,.08)">
+    <span>⚠️</span><span>{{ flash_error }}</span>
+  </div>
+{% endif %}
+
+{# ══════════════════════════════════════════════
+   BÖLÜM 1: AKTİF PWA DURUMU
+   ══════════════════════════════════════════════ #}
+<div class="checkout-panel" style="margin-bottom:1.5rem">
+  <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">📋 Aktif PWA Durumu</h2>
+  <table class="pwa-status-table">
+    <tr>
+      <td>Uygulama Adı</td>
+      <td>{{ settings.app_name|default(app_name) }}</td>
+    </tr>
+    <tr>
+      <td>Tema Rengi</td>
+      <td>
+        <span class="color-swatch" style="background:{{ settings.pwa_theme_color|default('#0088ff') }}"></span>
+        {{ settings.pwa_theme_color|default('#0088ff') }}
+      </td>
+    </tr>
+    <tr>
+      <td>Arka Plan Rengi</td>
+      <td>
+        <span class="color-swatch" style="background:{{ settings.pwa_bg_color|default('#0a0a0a') }}"></span>
+        {{ settings.pwa_bg_color|default('#0a0a0a') }}
+      </td>
+    </tr>
+    <tr>
+      <td>Uygulama İkonu</td>
+      <td>
+        {% if icon_exists %}
+          <span style="color:#22c55e">✅ Yüklü</span>
+          <img src="{{ settings.pwa_icon_path }}" alt="" style="width:28px;height:28px;border-radius:6px;vertical-align:middle;margin-left:.4rem;border:1px solid var(--border)">
+        {% else %}
+          <span style="color:#f59e0b">⚠️ Varsayılan ikon kullanılıyor</span>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td>iOS Splash Screen</td>
+      <td>
+        {% if splash_count > 0 %}
+          <span style="color:#22c55e">✅ {{ splash_count }}/{{ splash_total }} boyut oluşturuldu</span>
+        {% else %}
+          <span style="color:var(--text-2)">— Henüz yüklenmedi</span>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td>Bildirim Sistemi</td>
+      <td>
+        {% if vapid_ready %}
+          <span class="status-dot status-dot--green"></span> Aktif
+        {% else %}
+          <span class="status-dot status-dot--red"></span> Pasif
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td>Toplam Kurulum</td>
+      <td style="font-weight:700;color:var(--accent-lt)">{{ install_count }}</td>
+    </tr>
+    <tr>
+      <td>Push Abonesi</td>
+      <td style="font-weight:700;color:var(--warning, #f59e0b)">{{ sub_count }}</td>
+    </tr>
+  </table>
+</div>
+
+{# ══════════════════════════════════════════════
+   BÖLÜM 2: GÖRÜNÜM AYARLARI
+   ══════════════════════════════════════════════ #}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;margin-bottom:1.5rem">
+
+  {# ── SOL: Yükleme Formu ── #}
+  <div class="checkout-panel">
+    <h2 style="font-size:1rem;font-weight:700;margin:0 0 1.2rem">🎨 Görünüm Ayarları</h2>
+    <form action="/manage/pwa" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="settings">
+
+      {# Tema Rengi #}
+      <div class="form-group">
+        <label class="form-label">Tema Rengi</label>
+        <div style="display:flex;gap:.6rem;align-items:center">
+          <input type="color" name="pwa_theme_color" value="{{ settings.pwa_theme_color|default('#0088ff') }}"
+                 style="width:44px;height:38px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;padding:2px">
+          <input type="text" name="pwa_theme_color_text" class="form-input"
+                 value="{{ settings.pwa_theme_color|default('#0088ff') }}" placeholder="#0088ff" style="flex:1">
+        </div>
+        <p class="form-hint">Tarayıcı adres çubuğu rengi</p>
+      </div>
+
+      {# Arka Plan Rengi #}
+      <div class="form-group">
+        <label class="form-label">Arka Plan Rengi</label>
+        <div style="display:flex;gap:.6rem;align-items:center">
+          <input type="color" name="pwa_bg_color" value="{{ settings.pwa_bg_color|default('#0a0a0a') }}"
+                 style="width:44px;height:38px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;padding:2px">
+          <input type="text" name="pwa_bg_color_text" class="form-input"
+                 value="{{ settings.pwa_bg_color|default('#0a0a0a') }}" placeholder="#0a0a0a" style="flex:1">
+        </div>
+        <p class="form-hint">Uygulama açılışındaki arka plan rengi</p>
+      </div>
+
+      {# PWA İkonu #}
+      <div class="form-group">
+        <label class="form-label">Uygulama İkonu <span class="text-muted text-sm">(512×512 PNG önerilir)</span></label>
+        {% if icon_exists %}
+          <div style="margin-bottom:.6rem;display:flex;align-items:center;gap:.75rem">
+            <img src="{{ settings.pwa_icon_path }}" alt="Mevcut ikon"
+                 style="width:56px;height:56px;border-radius:12px;border:1px solid var(--border);object-fit:cover">
+            <span class="text-sm text-muted">Mevcut ikon</span>
+          </div>
+        {% endif %}
+        <input type="file" name="pwa_icon" accept="image/png,image/jpeg,image/webp"
+               class="form-input" style="padding:.45rem">
+        <p class="form-hint">Max 2MB. 192px ve 512px sürümleri otomatik oluşturulur.</p>
+      </div>
+
+      {# iOS Splash Screen #}
+      <div class="form-group">
+        <label class="form-label">iOS Açılış Ekranı <span class="text-muted text-sm">(Dikey resim önerilir)</span></label>
+        {% if settings.pwa_splash_path is defined and settings.pwa_splash_path %}
+          <div style="margin-bottom:.6rem;display:flex;align-items:center;gap:.75rem">
+            <img src="{{ settings.pwa_splash_path }}" alt="Mevcut splash"
+                 style="width:40px;height:72px;border-radius:6px;border:1px solid var(--border);object-fit:cover">
+            <span class="text-sm text-muted">Mevcut açılış ekranı</span>
+          </div>
+        {% endif %}
+        <input type="file" name="pwa_splash" accept="image/png,image/jpeg,image/webp"
+               class="form-input" style="padding:.45rem">
+        <p class="form-hint">Max 5MB. Dikey (portrait) bir resim yükleyin — tüm iPhone ve iPad boyutlarına otomatik uyarlanır.</p>
+      </div>
+
+      {# Android bilgi notu #}
+      <div class="info-note" style="margin-bottom:1.2rem">
+        <span class="info-note__icon">🤖</span>
+        <div><strong>Android:</strong> Splash screen'i uygulama ikonunuz ve arka plan renginiz kullanılarak otomatik oluşturulur. Ayrı bir resim yüklemenize gerek yoktur.</div>
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--block">💾 Ayarları Kaydet</button>
+    </form>
+  </div>
+
+  {# ── SAĞ: iPhone Mockup Önizleme ── #}
+  <div>
+    {# Mockup #}
+    <div class="checkout-panel" style="text-align:center">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">📱 iOS Açılış Önizleme</h2>
+      <div class="phone-mockup">
+        <div class="phone-mockup__notch"></div>
+        <div class="phone-mockup__screen" style="background:{{ settings.pwa_bg_color|default('#0a0a0a') }}">
+          {% if settings.pwa_splash_path is defined and settings.pwa_splash_path %}
+            <img src="{{ settings.pwa_splash_path }}" alt="Splash önizleme">
+          {% elseif icon_exists %}
+            <div style="text-align:center">
+              <img src="{{ settings.pwa_icon_path }}" alt="İkon" style="width:64px;height:64px;border-radius:14px;margin-bottom:.5rem">
+              <div style="color:rgba(255,255,255,.5);font-size:.6rem">{{ app_name }}</div>
+            </div>
+          {% else %}
+            <div class="phone-mockup__placeholder">
+              Henüz splash resmi yüklenmedi
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      <p class="text-muted text-sm" style="margin-top:1rem;line-height:1.5">
+        iOS Safari'de <strong>"Paylaş → Ana Ekrana Ekle"</strong> yapıldığında<br>
+        kullanıcı uygulamayı açtığında bu ekranı görür.
+      </p>
+    </div>
+
+    {# ── Push Bildirimi ── #}
+    <div class="checkout-panel" style="margin-top:1.25rem">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 .8rem">📢 Bildirim Gönder</h2>
+
+      {# Durum #}
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;padding:.5rem .7rem;border-radius:8px;background:var(--bg)">
+        {% if vapid_ready %}
+          <span class="status-dot status-dot--green"></span>
+          <span class="text-sm" style="color:#22c55e;font-weight:600">Bildirim sistemi aktif</span>
+        {% else %}
+          <span class="status-dot status-dot--red"></span>
+          <span class="text-sm" style="color:#ef4444;font-weight:600">Bildirim sistemi hazır değil</span>
+        {% endif %}
+        <span class="text-sm text-muted" style="margin-left:auto">{{ sub_count }} abone</span>
+      </div>
+
+      {% if sub_count == 0 %}
+        <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;font-size:.82rem;color:var(--text-2)">
+          Henüz bildirim abonesi yok. Kullanıcılar uygulamayı yükleyip bildirim iznini verdikten sonra abone olurlar.
+        </div>
+      {% endif %}
+
+      {% if vapid_ready %}
+        <form action="/manage/push/send" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-group">
+            <label class="form-label">Baslik *</label>
+            <input type="text" name="push_title" class="form-input" placeholder="Yeni kampanya!" required maxlength="100">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Icerik *</label>
+            <textarea name="push_body" class="form-textarea" rows="3"
+                      placeholder="Bugune ozel %20 indirim firsatini kacirmayin." required maxlength="300"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hedef URL</label>
+            <input type="text" name="push_url" class="form-input" placeholder="/" value="/">
+          </div>
+          {% if sub_count > 0 %}
+            <button type="submit" class="btn btn--primary btn--block">
+              {{ sub_count }} Aboneye Gonder
+            </button>
+          {% else %}
+            <button type="submit" class="btn btn--primary btn--block" disabled style="opacity:.5;cursor:not-allowed">
+              Abone Yok — Gonderim Yapilamaz
+            </button>
+          {% endif %}
+        </form>
+      {% else %}
+        <p class="text-muted text-sm">Bildirim sistemi henuz yapilandirilmamis. Sayfayi yenileyerek VAPID anahtarlarinin otomatik olusturulmasini bekleyin.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Hakkımızda Yönetimi — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'about' %}
+{% block topbar_title %}Hakkımızda Boxları{% endblock %}
+{% block content %}
+
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1>ℹ️ Hakkımızda Yönetimi</h1>
+      <p>{{ boxes|length }} box tanımlı. Sıralama ekleme sırasına göre belirlenir.</p>
+    </div>
+    <a href="/about" target="_blank" class="btn btn--ghost">↗ Sayfayı Gör</a>
+  </div>
+
+  {# ══════════════════════════════════════════
+     Mevcut Boxlar
+     ══════════════════════════════════════════ #}
+  {% if boxes is empty %}
+    <p class="text-muted" style="margin-bottom:2rem">Henüz box yok. Aşağıdan ekleyin.</p>
+  {% else %}
+    <div style="display:grid;gap:1rem;margin-bottom:2.5rem">
+      {% for key, box in boxes %}
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;display:flex;gap:1rem;align-items:flex-start">
+        <span style="font-size:2rem;line-height:1;flex-shrink:0">{{ box.icon }}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;margin-bottom:.25rem">{{ box.title }}</div>
+          <div style="font-size:.85rem;color:var(--text-2);margin-bottom:.4rem">{{ box.summary }}</div>
+          <details style="font-size:.8rem;color:var(--text-3)">
+            <summary style="cursor:pointer;user-select:none">Detay içeriği gör</summary>
+            <div style="margin-top:.5rem;padding:.75rem;background:var(--card);border-radius:8px;white-space:pre-wrap">{{ box.detail }}</div>
+          </details>
+        </div>
+        <div style="display:flex;gap:.4rem;flex-shrink:0">
+          <a href="/manage/about/{{ key }}/edit" class="btn btn--ghost btn--sm">✏️ Düzenle</a>
+          <form action="/manage/about/{{ key }}/delete" method="post" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn--danger btn--sm">Sil</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# ══════════════════════════════════════════
+     Yeni Box Ekle
+     ══════════════════════════════════════════ #}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <h2 style="margin-bottom:1.5rem;font-size:1.1rem">➕ Yeni Box Ekle</h2>
+    <form action="/manage/about/add" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:.75rem;margin-bottom:.75rem">
+        <div class="form-group">
+          <label class="form-label" for="ab-icon">İkon</label>
+          <input id="ab-icon" type="text" name="icon" class="form-control"
+                 placeholder="🔒" maxlength="10" style="font-size:1.4rem;text-align:center">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ab-title">Başlık *</label>
+          <input id="ab-title" type="text" name="title" class="form-control"
+                 placeholder="Gizlilik Önce" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ab-summary">Özet (kart ön yüzü) *</label>
+        <input id="ab-summary" type="text" name="summary" class="form-control"
+               placeholder="Kısa açıklama — kart üzerinde görünür" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ab-detail">
+          Detay İçerik <span style="font-weight:400;font-size:.8rem;color:var(--text-2)">— karta tıklanınca açılır, HTML destekler</span>
+        </label>
+        <textarea id="ab-detail" name="detail" class="form-control" rows="6"
+                  placeholder="<strong>Başlık</strong><br>Detaylı açıklama..."
+                  style="font-family:'JetBrains Mono',monospace;font-size:.83rem"></textarea>
+        <p class="form-hint">⚠️ HTML doğrudan render edilir. Yalnızca güvenilir içerik girin.</p>
+      </div>
+
+      <button type="submit" class="btn btn--primary">✓ Box Ekle</button>
+    </form>
+  </div>
+
+{% endblock %}

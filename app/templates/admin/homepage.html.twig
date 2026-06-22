@@ -1,0 +1,93 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Anasayfa Düzenle — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'homepage' %}
+{% block topbar_title %}Anasayfa Ayarları{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>🏠 Anasayfa Düzenle</h1>
+    <p>Resimli kutular. Değişiklikler kaydedildikten sonra anında görünür.</p>
+  </div>
+
+  <form action="/manage/homepage" method="post" enctype="multipart/form-data"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    {# ─── Resimli Kutular ─── #}
+    <h2 style="font-size:1rem;font-weight:700;margin-bottom:.5rem;color:var(--accent-lt)">📦 Resimli Kutular</h2>
+    <p class="text-muted text-sm" style="margin-bottom:1.25rem">
+      Hero altında görünecek resimli link kutuları. Silmek istediğiniz kutuyu işaretleyin. Yeni kutu eklemek için alt kısımdaki alanları doldurun.
+    </p>
+
+    {# ── Mevcut Kutular ── #}
+    {% if boxes|length > 0 %}
+      {% for i, box in boxes %}
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;margin-bottom:.75rem;display:flex;gap:1rem;align-items:flex-start">
+          {# Thumbnail #}
+          <div style="flex-shrink:0;width:120px;height:68px;border-radius:6px;overflow:hidden;background:#111;border:1px solid var(--border)">
+            <img src="{{ box.image }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+          </div>
+
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem">
+              <span style="font-size:.8rem;font-weight:600;color:var(--text)">Kutu {{ i + 1 }}</span>
+              {% if box.label %}<span style="font-size:.7rem;color:var(--text-3)">— {{ box.label }}</span>{% endif %}
+            </div>
+            <div style="font-size:.7rem;color:var(--text-3);margin-bottom:.4rem">{{ box.url }}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+              <div class="form-group" style="margin:0">
+                <input type="text" name="existing_box_url[{{ i }}]" class="form-control" value="{{ box.url }}" placeholder="/products" style="font-size:.75rem;padding:.4rem .6rem">
+              </div>
+              <div class="form-group" style="margin:0">
+                <input type="text" name="existing_box_label[{{ i }}]" class="form-control" value="{{ box.label }}" placeholder="Etiket" style="font-size:.75rem;padding:.4rem .6rem">
+              </div>
+            </div>
+          </div>
+
+          {# Delete checkbox #}
+          <label style="display:flex;align-items:center;gap:.3rem;cursor:pointer;flex-shrink:0;padding-top:.2rem">
+            <input type="checkbox" name="delete_box[]" value="{{ i }}">
+            <span style="font-size:.7rem;color:var(--danger)">Sil</span>
+          </label>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div style="padding:1rem;text-align:center;color:var(--text-3);font-size:.82rem;border:1px dashed var(--border);border-radius:var(--radius-sm);margin-bottom:1rem">
+        Henüz kutu eklenmemiş. Aşağıdan yeni kutu ekleyebilirsiniz.
+      </div>
+    {% endif %}
+
+    {# ── Yeni Kutu Ekle (2 slot) ── #}
+    <h3 style="font-size:.85rem;font-weight:600;margin:1.25rem 0 .75rem;color:var(--text-2)">➕ Yeni Kutu Ekle</h3>
+
+    {% for i in 1..2 %}
+      <div style="background:var(--card);border:1px dashed var(--border);border-radius:var(--radius-sm);padding:1.25rem;margin-bottom:.75rem">
+        <div style="font-size:.78rem;font-weight:600;margin-bottom:.75rem;color:var(--text-3)">Yeni Kutu {{ i }}</div>
+        <div class="form-group" style="margin-bottom:.75rem">
+          <label class="form-label">Görsel Yükle</label>
+          <input type="file" name="new_box_image[]" accept="image/jpeg,image/png,image/webp" class="form-control" style="font-size:.75rem;padding:.4rem .6rem">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Hedef Link</label>
+            <input type="text" name="new_box_url[]" class="form-control" placeholder="/products" style="font-size:.75rem;padding:.4rem .6rem">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Etiket</label>
+            <input type="text" name="new_box_label[]" class="form-control" placeholder="Ürünlere Göz At" style="font-size:.75rem;padding:.4rem .6rem">
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
+      <button type="submit" class="btn btn--primary">💾 Kaydet</button>
+      <a href="/" target="_blank" class="btn btn--ghost">↗ Anasayfayı Gör</a>
+    </div>
+
+  </form>
+
+{% endblock %}

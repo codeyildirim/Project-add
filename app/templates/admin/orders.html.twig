@@ -1,0 +1,99 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Siparişler — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'orders' %}
+{% block topbar_title %}Siparişler{% endblock %}
+{% block content %}
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:700;margin:0 0 .2rem">📋 Siparişler</h1>
+      <p class="text-muted text-sm" style="margin:0">Toplam {{ total }} sipariş</p>
+    </div>
+    <a href="/manage/orders/export?status={{ status_filter|url_encode }}&fulfill={{ fulfill_filter|url_encode }}&q={{ q|url_encode }}"
+       class="btn btn--sm btn--ghost">⬇ CSV İndir</a>
+  </div>
+
+  {# Flash #}
+  {% if flash_success %}
+    <div class="demo-banner" style="margin-bottom:1rem;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)">
+      <span class="demo-banner__icon">✅</span><span>{{ flash_success }}</span>
+    </div>
+  {% endif %}
+
+  {# ── Filter bar ── #}
+  <form method="get" action="/manage/orders"
+        style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center">
+
+    <input type="text" name="q" value="{{ q }}" placeholder="Sipariş No veya token..."
+           class="form-control" style="width:220px;height:36px;font-size:.85rem">
+
+    <select name="status" class="form-control" style="width:150px;height:36px;font-size:.85rem">
+      <option value="">Tüm Ödemeler</option>
+      {% for s in ['pending','paid','expired','failed'] %}
+        <option value="{{ s }}" {{ status_filter == s ? 'selected' : '' }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="fulfill" class="form-control" style="width:160px;height:36px;font-size:.85rem">
+      <option value="">Tüm Kargo</option>
+      {% for s in ['unfulfilled','processing','shipped','delivered'] %}
+        <option value="{{ s }}" {{ fulfill_filter == s ? 'selected' : '' }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn--sm btn--primary">Filtrele</button>
+    {% if q or status_filter or fulfill_filter %}
+      <a href="/manage/orders" class="btn btn--sm btn--ghost">✕ Temizle</a>
+    {% endif %}
+  </form>
+
+  {# ── Table ── #}
+  {% if orders is empty %}
+    <p class="text-muted">Eşleşen sipariş bulunamadı.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Kullanıcı</th>
+            <th>Tutar (USD)</th>
+            <th>Kripto</th>
+            <th>Ödeme</th>
+            <th>Kargo</th>
+            <th>Ürün</th>
+            <th>Tarih</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td class="mono">{{ order.id }}</td>
+            <td>{{ order.username ?? '👤 Misafir' }}</td>
+            <td>${{ order.total_usd|number_format(2) }}</td>
+            <td class="text-muted text-sm">{{ order.amount_coin|number_format(6) }} {{ order.payment_currency }}</td>
+            <td><span class="badge badge--{{ order.payment_status }}">{{ order.payment_status }}</span></td>
+            <td><span class="badge badge--{{ order.fulfillment_status ?? 'unfulfilled' }}">{{ order.fulfillment_status ?? 'unfulfilled' }}</span></td>
+            <td class="text-muted text-sm">{{ order.item_count }} ürün</td>
+            <td class="text-muted text-sm">{{ order.created_at|date('d.m.Y H:i') }}</td>
+            <td><a href="/manage/orders/{{ order.id }}" class="btn btn--sm btn--ghost">Detay →</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {# ── Pagination ── #}
+    {% if pages > 1 %}
+    <div style="display:flex;gap:.4rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+      {% for p in 1..pages %}
+        <a href="/manage/orders?page={{ p }}&status={{ status_filter|url_encode }}&fulfill={{ fulfill_filter|url_encode }}&q={{ q|url_encode }}"
+           class="btn btn--sm {{ p == page ? 'btn--primary' : 'btn--ghost' }}">{{ p }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endif %}
+
+{% endblock %}

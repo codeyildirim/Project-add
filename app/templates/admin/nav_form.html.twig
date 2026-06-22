@@ -1,0 +1,59 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}{{ nav_item ? 'Menü Öğesi Düzenle' : 'Yeni Menü Öğesi' }} — {{ app_name }}{% endblock %}
+{% set active_nav = 'nav' %}
+{% block topbar_title %}{{ nav_item ? 'Menü Öğesi Düzenle' : 'Yeni Menü Öğesi' }}{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>{{ nav_item ? '✏️ Menü Öğesi Düzenle' : '➕ Yeni Menü Öğesi' }}</h1>
+    <p>{{ nav_item ? nav_item.label : 'Navbar için yeni link ekle' }}</p>
+  </div>
+
+  <form action="{{ action }}" method="post"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    {# ─── Etiket ─── #}
+    <div class="form-group">
+      <label class="form-label" for="nav-label">Etiket *</label>
+      <input id="nav-label" type="text" name="label" class="form-control"
+             value="{{ nav_item.label ?? '' }}" placeholder="örn: Ürünler" required>
+    </div>
+
+    {# ─── URL ─── #}
+    <div class="form-group">
+      <label class="form-label" for="nav-url">URL <span style="color:var(--text-3)">(ör: /products, https://...)</span></label>
+      <input id="nav-url" type="text" name="url" class="form-control"
+             value="{{ nav_item.url ?? '' }}" placeholder="/products">
+      <p class="form-hint">Relative path (/...) veya tam URL (https://) girin.</p>
+    </div>
+
+    {# ─── Sıralama & Hedef ─── #}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+      <div class="form-group">
+        <label class="form-label" for="nav-sort">
+          Sıralama
+          <span style="font-weight:400;font-size:.8rem;color:var(--text-2)">(boş = otomatik son sıraya)</span>
+        </label>
+        <input id="nav-sort" type="number" name="sort_order" class="form-control"
+               value="{{ nav_item is not null ? nav_item.sort_order : '' }}" min="0"
+               placeholder="otomatik">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="nav-target">Açılış Hedefi</label>
+        <select id="nav-target" name="target" class="form-control">
+          <option value="_self"  {{ (nav_item.target ?? '_self') == '_self'  ? 'selected' : '' }}>_self (aynı sekme)</option>
+          <option value="_blank" {{ (nav_item.target ?? '')       == '_blank' ? 'selected' : '' }}>_blank (yeni sekme)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn btn--primary">
+        {{ nav_item ? '💾 Güncelle' : '✓ Ekle' }}
+      </button>
+      <a href="/manage/nav" class="btn btn--ghost">İptal</a>
+    </div>
+  </form>
+
+{% endblock %}

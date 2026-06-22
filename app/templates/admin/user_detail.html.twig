@@ -1,0 +1,85 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Kullanıcı #{{ user.id }} — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'users' %}
+{% block topbar_title %}Kullanıcı Detayı{% endblock %}
+{% block content %}
+
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+    <a href="/manage/users" class="btn btn--sm btn--ghost">← Kullanıcılar</a>
+    <h1 style="font-size:1.4rem;font-weight:700;margin:0">👤 {{ user.username }}</h1>
+    <span class="badge badge--{{ user.role }}">{{ user.role }}</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem">
+
+    {# User info #}
+    <div class="checkout-panel">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">Hesap Bilgileri</h2>
+      <table style="width:100%;font-size:.875rem;border-collapse:collapse">
+        <tr><td class="text-muted" style="padding:.3rem 0;width:40%">Kullanıcı Adı</td><td style="padding:.3rem 0"><strong>{{ user.username }}</strong></td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">Rol</td><td style="padding:.3rem 0">{{ user.role }}</td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">Kayıt Tarihi</td><td style="padding:.3rem 0">{{ user.created_at|date('d.m.Y H:i') }}</td></tr>
+        {% if user.last_login_at %}
+          <tr><td class="text-muted" style="padding:.3rem 0">Son Giriş</td><td style="padding:.3rem 0">{{ user.last_login_at|date('d.m.Y H:i') }}</td></tr>
+        {% endif %}
+        <tr><td class="text-muted" style="padding:.3rem 0">2FA</td>
+          <td style="padding:.3rem 0">
+            {% if user.totp_enabled %}<span style="color:var(--success)">✓ Aktif</span>
+            {% else %}<span class="text-muted">Kapalı</span>{% endif %}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    {# Quick actions #}
+    <div class="checkout-panel">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">İşlemler</h2>
+      <form action="/manage/users/{{ user.id }}/role" method="post" style="margin-bottom:.75rem">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div style="display:flex;gap:.5rem">
+          <select name="role" class="form-control" style="height:36px;font-size:.85rem">
+            <option value="customer" {{ user.role == 'customer' ? 'selected' : '' }}>customer</option>
+            <option value="admin" {{ user.role == 'admin' ? 'selected' : '' }}>admin</option>
+          </select>
+          <button type="submit" class="btn btn--sm btn--primary">Rol Değiştir</button>
+        </div>
+      </form>
+      <form action="/manage/users/{{ user.id }}/delete" method="post"
+            onsubmit="return confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn--sm btn--danger">🗑 Kullanıcıyı Sil</button>
+      </form>
+    </div>
+  </div>
+
+  {# Orders #}
+  <div class="checkout-panel">
+    <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">📋 Siparişler ({{ orders|length }})</h2>
+    {% if orders is empty %}
+      <p class="text-muted text-sm">Henüz sipariş yok.</p>
+    {% else %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Tutar</th><th>Ödeme</th><th>Kargo</th><th>Ürün</th><th>Tarih</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td class="mono">{{ order.id }}</td>
+              <td>${{ order.total_usd|number_format(2) }}</td>
+              <td><span class="badge badge--{{ order.payment_status }}">{{ order.payment_status }}</span></td>
+              <td><span class="badge badge--{{ order.fulfillment_status ?? 'unfulfilled' }}">{{ order.fulfillment_status ?? 'unfulfilled' }}</span></td>
+              <td class="text-muted text-sm">{{ order.item_count }} ürün</td>
+              <td class="text-muted text-sm">{{ order.created_at|date('d.m.Y H:i') }}</td>
+              <td><a href="/manage/orders/{{ order.id }}" class="btn btn--sm btn--ghost">Detay →</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}{{ page ? 'Sayfa Düzenle' : 'Yeni Sayfa' }} — {{ app_name }}{% endblock %}
+{% set active_nav = 'pages' %}
+{% block topbar_title %}{{ page ? 'Sayfa Düzenle' : 'Yeni Sayfa' }}{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>{{ page ? '✏️ Sayfa Düzenle' : '➕ Yeni Sayfa' }}</h1>
+    <p>{{ page ? page.title : 'Admin panelinden yönetilebilir sayfa oluştur' }}</p>
+  </div>
+
+  <form action="{{ action }}" method="post"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    {# ─── Temel Bilgiler ─── #}
+    <div class="form-group">
+      <label class="form-label" for="title">Başlık *</label>
+      <input id="title" type="text" name="title" class="form-control"
+             value="{{ page.title ?? '' }}" required placeholder="Hakkımızda">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+      <div class="form-group">
+        <label class="form-label" for="slug">
+          Slug *
+          <span style="font-weight:400;font-size:.8rem;color:var(--text-2)">(URL: /p/slug-buraya)</span>
+        </label>
+        <input id="slug" type="text" name="slug" class="form-control"
+               value="{{ page.slug ?? '' }}" required
+               pattern="[a-z0-9-]+" placeholder="hakkimizda">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sort_order">Sıralama <span style="color:var(--text-3);font-size:.8rem">(küçük = önce)</span></label>
+        <input id="sort_order" type="number" name="sort_order" class="form-control"
+               value="{{ page.sort_order ?? 0 }}" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="meta_desc">Meta Açıklama <span style="color:var(--text-3);font-size:.8rem">(SEO, maks. 300 karakter)</span></label>
+      <input id="meta_desc" type="text" name="meta_desc" class="form-control"
+             value="{{ page.meta_desc ?? '' }}" maxlength="300"
+             placeholder="Sayfa hakkında kısa açıklama...">
+    </div>
+
+    {# ─── Navbar Seçeneği ─── #}
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;
+                background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem">
+      <input type="hidden" name="show_in_nav" value="0">
+      <input id="show_in_nav" type="checkbox" name="show_in_nav" value="1"
+             {{ page.show_in_nav ?? false ? 'checked' : '' }}
+             style="width:18px;height:18px;accent-color:var(--accent);flex-shrink:0">
+      <label for="show_in_nav" style="cursor:pointer">
+        <span style="font-weight:600">Navbar'da göster</span>
+        <span style="display:block;font-size:.82rem;color:var(--text-2)">
+          İşaretlenirse ana navigasyon menüsünde listelenir.
+        </span>
+      </label>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+
+    {# ─── İçerik ─── #}
+    <div class="form-group">
+      <label class="form-label" for="content">
+        Sayfa İçeriği
+        <span style="font-weight:400;font-size:.8rem;color:var(--text-2)"> — HTML girebilirsiniz (h2, p, ul, strong, a vb.)</span>
+      </label>
+      <textarea id="content" name="content" class="form-control"
+                rows="20" placeholder="<h2>Biz Kimiz?</h2>&#10;<p>Açıklama...</p>"
+                style="font-family:'JetBrains Mono',monospace;font-size:.83rem">{{ page.content ?? '' }}</textarea>
+      <p class="form-hint">
+        ⚠️ İçerik HTML olarak kaydedilir ve sayfada doğrudan render edilir. Yalnızca güvenilir içerik girin.
+      </p>
+    </div>
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn btn--primary">
+        {{ page ? '💾 Güncelle' : '✓ Oluştur' }}
+      </button>
+      {% if page %}
+        <a href="/p/{{ page.slug }}" target="_blank" class="btn btn--ghost">↗ Sayfayı Gör</a>
+      {% endif %}
+      <a href="/manage/pages" class="btn btn--ghost">İptal</a>
+    </div>
+  </form>
+
+{% endblock %}

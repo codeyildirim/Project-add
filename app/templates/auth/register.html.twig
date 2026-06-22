@@ -1,0 +1,58 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Kayıt Ol — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box">
+    <h1 class="auth-box__title">Hesap Oluştur</h1>
+    <p class="auth-box__sub">E-posta gerekmez. Sadece kullanıcı adı ve şifre.</p>
+
+    <form action="/auth/register" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label class="form-label" for="username">Kullanıcı Adı *</label>
+        <input type="text" id="username" name="username" class="form-input"
+               pattern="[a-zA-Z0-9_]{3,30}" required autocomplete="username"
+               placeholder="ornek_kullanici">
+        <p class="form-hint">3-30 karakter, harf/rakam/alt çizgi</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Şifre *</label>
+        <input type="password" id="password" name="password" class="form-input"
+               required autocomplete="new-password" minlength="12"
+               placeholder="En az 12 karakter">
+        <p class="form-hint">Büyük/küçük harf, rakam ve özel karakter içermeli</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password_confirm">Şifre Tekrar *</label>
+        <input type="password" id="password_confirm" name="password_confirm" class="form-input"
+               required autocomplete="new-password" placeholder="Şifreyi tekrar girin">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="city">Yaşadığınız İl *</label>
+        <select id="city" name="city" class="form-input" required>
+          <option value="">— İl Seçin —</option>
+          {% for city in cities %}
+            <option value="{{ city }}">{{ city }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="alert alert--warning" style="font-size:.82rem">
+        🔑 Kayıt sonrası size bir <strong>kurtarma anahtarı</strong> verilecektir.
+        Bunu güvenli bir yerde saklayın — şifrenizi unuttuğunuzda bu yöntemle sıfırlayabilirsiniz.
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--block btn--lg">Kayıt Ol →</button>
+
+    </form>
+
+    <div class="auth-divider">veya</div>
+    <a href="/auth/login" class="btn btn--ghost btn--block">Giriş Yap</a>
+  </div>
+</div>
+{% endblock %}

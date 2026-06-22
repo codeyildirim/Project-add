@@ -1,0 +1,138 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Site Ayarları — Yönetici{% endblock %}
+{% set active_nav = 'settings' %}
+{% block topbar_title %}PGP & Site Ayarları{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h1 class="admin-title">⚙️ Site Ayarları</h1>
+  <p class="admin-subtitle">PGP şifreleme, Footer linkleri, Simplex bilgisi ve kurye şehirleri</p>
+</div>
+
+<form action="/manage/settings" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <div class="admin-grid-2">
+
+    {# ── PGP Şifreleme ── #}
+    <div class="admin-card" style="grid-column:1/-1">
+      <div class="admin-card__header">
+        <h2 class="admin-card__title">🔐 PGP Şifreleme</h2>
+      </div>
+      <div class="admin-card__body">
+
+        {# Durum göstergesi #}
+        <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem;padding:1rem;border-radius:10px;
+                    background:{{ pgp_ready ? 'rgba(9,217,124,.06)' : 'rgba(255,68,68,.06)' }};
+                    border:1px solid {{ pgp_ready ? 'rgba(9,217,124,.2)' : 'rgba(255,68,68,.2)' }}">
+          <span style="font-size:1.6rem">{{ pgp_ready ? '🟢' : '🔴' }}</span>
+          <div>
+            <div style="font-weight:600;font-size:.95rem;color:{{ pgp_ready ? 'var(--success)' : 'var(--danger)' }}">
+              {{ pgp_ready ? 'PGP Şifreleme Aktif' : 'PGP Anahtarı Tanımlı Değil' }}
+            </div>
+            {% if pgp_fingerprint %}
+              <div style="font-size:.78rem;color:var(--text-2);margin-top:.15rem;font-family:'JetBrains Mono',monospace">
+                Fingerprint: {{ pgp_fingerprint }}
+              </div>
+            {% else %}
+              <div style="font-size:.78rem;color:var(--text-2);margin-top:.15rem">
+                Kargo siparişlerinde müşteri adresleri şifrelenmeyecek.
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">PGP Açık Anahtar (ASCII Armored)</label>
+          <textarea name="pgp_public_key" class="form-textarea" rows="8"
+                    placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----&#10;&#10;(Anahtarınızı buraya yapıştırın)&#10;&#10;-----END PGP PUBLIC KEY BLOCK-----"
+                    style="font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.5">{{ pgp_key_content }}</textarea>
+          <p class="text-sm text-muted" style="margin-top:.35rem">
+            Bu anahtarla kargo siparişlerindeki müşteri bilgileri (Ad, Soyad, Telefon, Adres) şifrelenir.
+            Sadece sizin özel anahtarınız (Private Key) ile çözülebilir.
+          </p>
+        </div>
+
+        {% if not pgp_ready %}
+        <div style="background:rgba(255,184,77,.06);border:1px solid rgba(255,184,77,.2);border-radius:8px;padding:.75rem 1rem;font-size:.82rem;color:var(--warning)">
+          ⚠️ <strong>Dikkat:</strong> Geçerli bir PGP anahtarı tanımlamadan kargo siparişleri aktif değildir.
+          Müşteriler kargo teslimatı seçtiğinde uyarı alacaktır.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Footer Bilgileri #}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h2 class="admin-card__title">🔗 Footer Bağlantıları</h2>
+      </div>
+      <div class="admin-card__body">
+        <div class="form-group">
+          <label class="form-label">E-posta Adresi</label>
+          <input type="email" name="footer_email" class="form-input" value="{{ settings.footer_email|default('') }}" placeholder="destek@ornek.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Simplex URL (Tam URL)</label>
+          <input type="url" name="footer_simplex" class="form-input" value="{{ settings.footer_simplex|default('') }}" placeholder="https://t.me/kullanici">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telegram URL</label>
+          <input type="url" name="footer_telegram" class="form-input" value="{{ settings.footer_telegram|default('') }}" placeholder="https://t.me/kullanici">
+        </div>
+      </div>
+    </div>
+
+    {# Simplex Ayarları #}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h2 class="admin-card__title">💬 Simplex Müşteri Desteği</h2>
+      </div>
+      <div class="admin-card__body">
+        <div class="form-group">
+          <label class="form-label">Simplex Kullanıcı Adı (Telegram @kullanıcı)</label>
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <span style="color:var(--text-2)">t.me/</span>
+            <input type="text" name="simplex_username" class="form-input" value="{{ settings.simplex_username|default('') }}" placeholder="simplexdestek" style="flex:1">
+          </div>
+          <p class="text-sm text-muted" style="margin-top:.25rem">Kurye siparişlerinde yönlendirme butonu bu adrese gider.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Simplex Hakkında Açıklama</label>
+          <textarea name="simplex_info" class="form-textarea" rows="5" placeholder="Simplex hakkında müşterilere gösterilecek açıklama...">{{ settings.simplex_info|default('') }}</textarea>
+          <p class="text-sm text-muted" style="margin-top:.25rem">Checkout ve sipariş onay sayfalarında gösterilir.</p>
+        </div>
+      </div>
+    </div>
+
+    {# Kurye Şehirleri #}
+    <div class="admin-card" style="grid-column:1/-1">
+      <div class="admin-card__header">
+        <h2 class="admin-card__title">🏙️ Kurye Şehirleri</h2>
+      </div>
+      <div class="admin-card__body">
+        <div class="form-group">
+          <label class="form-label">Aktif Kurye Şehirleri (virgülle ayırın)</label>
+          <textarea name="courier_cities" class="form-textarea" rows="3" placeholder="İstanbul,Ankara,İzmir,Bursa">{{ settings.courier_cities|default('') }}</textarea>
+          <p class="text-sm text-muted" style="margin-top:.25rem">
+            Checkout sayfasında kurye seçeneğinde bu şehirler dropdown olarak gösterilir.
+          </p>
+        </div>
+        {% if settings.courier_cities %}
+        <div style="margin-top:.75rem">
+          <p class="text-sm text-muted">Şu an aktif şehirler:</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem">
+            {% for city in settings.courier_cities|split(',') %}
+              <span class="badge badge--paid">{{ city|trim }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+  </div>
+
+  <div style="margin-top:1.5rem">
+    <button type="submit" class="btn btn--primary">Ayarlari Kaydet</button>
+  </div>
+</form>
+{% endblock %}

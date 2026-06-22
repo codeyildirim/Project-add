@@ -1,0 +1,58 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Denetim Günlüğü{% endblock %}
+
+{% set active_nav = 'audit' %}
+{% block topbar_title %}Güvenlik Logu{% endblock %}
+{% block content %}
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem">
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:700;margin:0 0 .25rem">🛡️ Denetim Günlüğü</h1>
+      <p style="color:var(--text-2);margin:0;font-size:.875rem">Son 300 güvenlik olayı</p>
+    </div>
+    <a href="/manage" class="btn btn--ghost">← Panel</a>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+    <table style="width:100%;border-collapse:collapse;font-size:.875rem">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border);background:var(--bg)">
+          <th style="padding:.75rem 1rem;text-align:left;color:var(--text-2);font-weight:600">Zaman</th>
+          <th style="padding:.75rem 1rem;text-align:left;color:var(--text-2);font-weight:600">Olay</th>
+          <th style="padding:.75rem 1rem;text-align:left;color:var(--text-2);font-weight:600">Kullanıcı</th>
+          <th style="padding:.75rem 1rem;text-align:left;color:var(--text-2);font-weight:600">IP</th>
+          <th style="padding:.75rem 1rem;text-align:left;color:var(--text-2);font-weight:600">Detay</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+          {% set is_fail   = 'fail' in log.event_type or 'mismatch' in log.event_type or 'rate_limited' in log.event_type %}
+          {% set is_ok     = 'success' in log.event_type or 'enabled' in log.event_type %}
+          {% set row_color = is_fail ? 'rgba(239,68,68,.06)' : (is_ok ? 'rgba(34,197,94,.06)' : 'transparent') %}
+          <tr style="border-bottom:1px solid var(--border);background:{{ row_color }}">
+            <td style="padding:.65rem 1rem;white-space:nowrap;color:var(--text-2)">
+              {{ log.created_at|date('d.m.Y H:i:s') }}
+            </td>
+            <td style="padding:.65rem 1rem">
+              <span style="
+                display:inline-block;padding:.2rem .6rem;border-radius:6px;font-size:.78rem;font-weight:600;
+                background:{{ is_fail ? 'rgba(239,68,68,.15)' : (is_ok ? 'rgba(34,197,94,.15)' : 'var(--bg)') }};
+                color:{{ is_fail ? '#ef4444' : (is_ok ? '#22c55e' : 'var(--text-2)') }}
+              ">{{ log.event_type }}</span>
+            </td>
+            <td style="padding:.65rem 1rem">{{ log.username ?? '—' }}</td>
+            <td style="padding:.65rem 1rem;font-family:monospace;font-size:.8rem">{{ log.actor_ip }}</td>
+            <td style="padding:.65rem 1rem;color:var(--text-2);font-size:.8rem;max-width:300px;word-break:break-all">
+              {{ log.detail ?? '' }}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" style="padding:2rem;text-align:center;color:var(--text-2)">
+              Henüz kayıt yok.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Sipariş Durumu — {{ app_name }}{% endblock %}
+
+{% set meta_refresh = order.payment_status == 'pending' ? '30; url=/order/status/' ~ order.session_order_token : null %}
+
+{% block content %}
+<div class="container">
+  <div class="order-confirm">
+    <h1 style="font-size:1.5rem;font-weight:700;margin-bottom:2rem">📡 Ödeme Durumu</h1>
+
+    <div class="checkout-panel" style="margin-bottom:1.5rem;text-align:center">
+      {% if order.payment_status == 'pending' %}
+        <div class="spinner"></div>
+        <p class="text-muted">Ödeme bekleniyor… Sayfa her 30 saniyede yenilenir.</p>
+        <span class="badge badge--pending" style="margin-top:1rem;font-size:.9rem">⏳ Beklemede</span>
+      {% elseif order.payment_status == 'paid' %}
+        <div style="font-size:4rem;margin-bottom:1rem">✅</div>
+        <h2 style="font-weight:700;margin-bottom:.5rem">Ödeme Alındı!</h2>
+        <p class="text-muted">Siparişiniz onaylandı. En kısa sürede işleme alınacaktır.</p>
+        <span class="badge badge--paid" style="margin-top:1rem;font-size:.9rem">✓ Ödendi</span>
+      {% elseif order.payment_status == 'expired' %}
+        <div style="font-size:3rem;margin-bottom:1rem">⌛</div>
+        <h2 style="font-weight:700">Sipariş Süresi Doldu</h2>
+        <span class="badge badge--expired" style="margin-top:1rem">Süresi Doldu</span>
+      {% else %}
+        <div style="font-size:3rem;margin-bottom:1rem">❌</div>
+        <h2 style="font-weight:700">Başarısız</h2>
+        <span class="badge badge--failed" style="margin-top:1rem">Hata</span>
+      {% endif %}
+    </div>
+
+    {# ── Ödeme Bilgileri ── #}
+    <div class="checkout-panel" style="margin-bottom:1.5rem">
+      <h2 class="section-title">Ödeme Bilgileri</h2>
+      <div class="cart-summary-row">
+        <span>Sipariş No</span><span class="mono">#{{ order.id }}</span>
+      </div>
+      <div class="cart-summary-row">
+        <span>Kripto Tutar</span>
+        <span>{{ order.amount_coin|number_format(8) }} {{ order.payment_currency }}</span>
+      </div>
+      <div class="cart-summary-row">
+        <span>USD Karşılığı</span><span>${{ order.total_usd|number_format(2) }}</span>
+      </div>
+      <div class="cart-summary-row">
+        <span>Teslimat</span>
+        <span>
+          {% if order.delivery_type == 'courier' %}
+            🏙️ Kurye — {{ order.courier_city }}
+          {% else %}
+            📦 Kargo
+          {% endif %}
+        </span>
+      </div>
+      <div class="cart-summary-row">
+        <span>Oluşturulma</span><span class="text-muted">{{ order.created_at }}</span>
+      </div>
+
+      {% if order.payment_status == 'pending' or order.payment_status == 'paid' %}
+      <div style="margin-top:1rem">
+        <div class="form-label">Ödeme Adresi</div>
+        <div class="order-address">{{ order.payment_address }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {# ── Kurye → Simplex Yönlendirme ── #}
+    {% if order.delivery_type == 'courier' and site_settings.simplex_username %}
+    <div class="simplex-redirect-card" style="margin-bottom:1.5rem">
+      <div class="simplex-redirect-card__header">
+        <span style="font-size:1.5rem">💬</span>
+        <div>
+          <strong>Simplex Müşteri Desteği</strong>
+          <p>Kurye siparişiniz için Simplex ile iletişime geçin.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap">
+        <a href="https://t.me/{{ site_settings.simplex_username }}" target="_blank" class="btn btn--simplex" style="flex:1;text-align:center">
+          💬 Simplex ile İletişim
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <a href="/" class="btn btn--ghost mt-2">← Ana Sayfaya Dön</a>
+  </div>
+</div>
+{% endblock %}

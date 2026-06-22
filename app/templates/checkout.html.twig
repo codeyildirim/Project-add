@@ -1,0 +1,206 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Ödeme — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Güvenli Ödeme</h1>
+    <p>Bilgileriniz PGP ile şifrelenerek saklanır. Düz metin asla kayıt edilmez.</p>
+  </div>
+
+  <form action="/checkout" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="checkout-grid">
+      <div>
+
+        {# ── Teslimat Özeti ── #}
+        {% if has_cargo or has_courier %}
+        <div class="checkout-panel">
+          <h2 class="section-title">Teslimat Yöntemi</h2>
+          <p class="text-sm text-muted" style="margin-bottom:.75rem">Ürün sayfasında seçtiğiniz teslimat yöntemleri:</p>
+          {% for item in cart %}
+            {% if item.delivery is defined and item.delivery != '' %}
+            <div style="display:flex;justify-content:space-between;align-items:center;
+                        padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.9rem">
+              <span style="color:var(--text-2)">{{ item.product_name }}</span>
+              <span style="font-weight:600;
+                           color:{{ item.delivery != 'Kargo' ? 'var(--warning)' : 'var(--accent-lt)' }}">
+                {{ item.delivery != 'Kargo' ? '🏍 ' : '📦 ' }}{{ item.delivery }}
+              </span>
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {# ── Kurye Seçiliyse: Simplex İletişim Notu ── #}
+        {% if has_courier %}
+        <div class="checkout-panel" style="margin-top:1rem;border-color:rgba(255,184,77,.25);background:rgba(255,184,77,.04)">
+          <div style="display:flex;align-items:flex-start;gap:.85rem">
+            <span style="font-size:1.6rem;line-height:1;flex-shrink:0">🏍</span>
+            <div>
+              <h2 class="section-title" style="color:var(--warning);margin-bottom:.4rem">Kurye Teslimat</h2>
+              <p style="font-size:.9rem;color:var(--text-2);margin-bottom:.9rem;line-height:1.6">
+                Kurye teslimatı için sipariş tamamlandıktan sonra teslimat bilgilerinizi
+                <strong style="color:var(--text)">Simplex üzerinden</strong> bizimle paylaşmanız gerekmektedir.
+                {% if simplex_info %}<br><span style="font-size:.82rem">{{ simplex_info }}</span>{% endif %}
+              </p>
+              {% if simplex_username %}
+              <a href="https://t.me/{{ simplex_username }}" target="_blank"
+                 class="btn btn--sm"
+                 style="background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.3);color:var(--warning)">
+                💬 Simplex ile İletişime Geç
+              </a>
+              {% else %}
+              <p class="text-sm text-muted" style="font-style:italic">İletişim bilgileriniz sipariş sonrası tarafınıza iletilecektir.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {# ── Kargo Seçiliyse: Adres Formu ── #}
+        {% if has_cargo %}
+        {% if not pgp_ready %}
+        <div class="checkout-panel" style="margin-top:1rem;border-color:rgba(255,68,68,.25);background:rgba(255,68,68,.04)">
+          <div style="display:flex;align-items:flex-start;gap:.85rem">
+            <span style="font-size:1.6rem;line-height:1;flex-shrink:0">🔐</span>
+            <div>
+              <h2 class="section-title" style="color:var(--danger);margin-bottom:.4rem;border:none;padding:0">PGP Şifreleme Eksik</h2>
+              <p style="font-size:.9rem;color:var(--text-2);line-height:1.6">
+                Kargo teslimatı için PGP şifreleme yapılandırılmamış. Adres bilgileriniz güvenli bir şekilde saklanamaz.
+                Lütfen yönetici ile iletişime geçin veya <strong>kurye teslimatı</strong> tercih edin.
+              </p>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="checkout-panel" style="margin-top:1rem">
+          <h2 class="section-title">🔒 Kargo Teslimat Bilgileri</h2>
+          <p class="text-sm text-muted mb-2">Bu bilgiler PGP Public Key ile şifrelenir.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group">
+              <label class="form-label">Ad *</label>
+              <input type="text" name="first_name" class="form-input" placeholder="Adınız" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Soyad *</label>
+              <input type="text" name="last_name" class="form-input" placeholder="Soyadınız" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cep Numarası *</label>
+            <input type="tel" name="phone" class="form-input" placeholder="05XX XXX XX XX" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teslimat Adresi *</label>
+            <textarea name="address" class="form-textarea" placeholder="Sokak, No, İlçe, Şehir..." required></textarea>
+          </div>
+        </div>
+        {% endif %}
+        {% endif %}
+
+
+        {# ── Ödeme Yöntemi ── #}
+        <div class="checkout-panel" style="margin-top:1.5rem">
+          <h2 class="section-title">₿ Ödeme Yöntemi</h2>
+          <p class="text-sm text-muted mb-2">Lütfen bir kripto para birimi seçin.</p>
+          <div class="pay-cards">
+
+            <label class="pay-card pay-card--btc">
+              <input type="radio" name="currency" value="BTC" required id="pay-btc">
+              <div class="pay-card__inner">
+                <div class="pay-card__icon">₿</div>
+                <div class="pay-card__name">Bitcoin</div>
+                <div class="pay-card__note">BTC</div>
+              </div>
+            </label>
+
+            <label class="pay-card pay-card--eth">
+              <input type="radio" name="currency" value="ETH" id="pay-eth">
+              <div class="pay-card__inner">
+                <div class="pay-card__icon">Ξ</div>
+                <div class="pay-card__name">Ethereum</div>
+                <div class="pay-card__note">ETH</div>
+              </div>
+            </label>
+
+            <label class="pay-card pay-card--usdt">
+              <input type="radio" name="currency" value="USDT" id="pay-usdt">
+              <div class="pay-card__inner">
+                <div class="pay-card__icon">₮</div>
+                <div class="pay-card__name">Tether</div>
+                <div class="pay-card__note">USDT</div>
+              </div>
+            </label>
+
+            <label class="pay-card pay-card--trx">
+              <input type="radio" name="currency" value="TRX" id="pay-trx">
+              <div class="pay-card__inner">
+                <div class="pay-card__icon">⚡</div>
+                <div class="pay-card__name">Tron</div>
+                <div class="pay-card__note">TRX</div>
+              </div>
+            </label>
+
+            <label class="pay-card pay-card--xmr">
+              <input type="radio" name="currency" value="XMR" id="pay-xmr">
+              <div class="pay-card__inner">
+                <div class="pay-card__icon">Ⱶ</div>
+                <div class="pay-card__name">Monero</div>
+                <div class="pay-card__note">XMR · Gizlilik+</div>
+              </div>
+            </label>
+
+          </div>
+
+          {% if simplex_username %}
+          <div class="iban-alt-box" style="margin-top:1rem">
+            <span>💳 Kripto ile ödeme yapamıyor musunuz?</span>
+            <a href="https://t.me/{{ simplex_username }}" target="_blank" class="btn btn--ghost btn--sm">
+              IBAN ile Ödeme için Simplex'e Yaz
+            </a>
+          </div>
+          {% endif %}
+        </div>
+
+      </div>
+
+      {# ── Sipariş Özeti ── #}
+      <div>
+        <div class="checkout-panel sticky-summary">
+          <h2 class="section-title">Sipariş Özeti</h2>
+          {% for item in cart %}
+            <div class="cart-summary-row">
+              <span>{{ item.product_name }} (×{{ item.package_qty }} pkt)</span>
+              <span>${{ (item.price_usd * item.qty)|number_format(2) }}</span>
+            </div>
+          {% endfor %}
+          {% if discount > 0 %}
+            <div class="cart-summary-row cart-summary-row--discount">
+              <span>İndirim</span><span style="color:var(--success)">-${{ discount|number_format(2) }}</span>
+            </div>
+          {% endif %}
+          <div class="cart-summary-row cart-summary-row--total" style="margin-top:.5rem;padding-top:1rem;border-top:1px solid var(--border)">
+            <span>Toplam</span><span>${{ total|number_format(2) }}</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="alert alert--warning" style="font-size:.8rem">
+            🔒 Ödeme adresi sipariş oluştuktan sonra gösterilecektir. Tutar anlık kura göre hesaplanır.
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--block btn--lg" style="margin-top:1rem">
+            Siparişi Tamamla →
+          </button>
+          <p class="text-center text-muted text-sm mt-1">
+            Sipariş oluşturduktan sonra ödeme yapabilirsiniz.
+          </p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

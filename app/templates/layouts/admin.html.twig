@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Yönetim Paneli{% endblock %} — {{ app_name }}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    /* ══════════════════════════════════════════════════════════════════
+       ADMIN DARKNET THEME — Terminal / Anonymous Aesthetic
+       Pure CSS, No-JS. PGP & Privacy Spirit.
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* ── Design Tokens Override (scoped to admin) ─────────────── */
+    .admin-shell {
+      --bg:          #000000;
+      --surface:     #0a0a0a;
+      --card:        #0d0d0d;
+      --border:      #1a331a;
+      --hover:       rgba(0,255,65,.05);
+
+      --accent:      #00ff41;
+      --accent-lt:   #00ff41;
+      --accent-glow: rgba(0,255,65,.15);
+      --gradient:    linear-gradient(135deg, #00ff41, #00cc33);
+
+      --ember:       #dc143c;
+      --ember-lt:    #ff2d55;
+      --ember-glow:  rgba(220,20,60,.25);
+      --ember-grad:  linear-gradient(135deg, #dc143c, #ff2d55);
+
+      --text:        #00ff41;
+      --text-2:      #00b33c;
+      --text-3:      #004d1a;
+
+      --success:     #00ff41;
+      --warning:     #ffb300;
+      --danger:      #ff0033;
+      --info:        #00ccff;
+
+      --radius:      4px;
+      --radius-sm:   3px;
+      --radius-lg:   6px;
+      --shadow:      0 0 15px rgba(0,255,65,.06);
+      --shadow-lg:   0 0 30px rgba(0,255,65,.1);
+      --shadow-glow: 0 0 8px rgba(0,255,65,.15);
+
+      --font-mono:   'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+    }
+
+    /* ── Admin Shell ───────────────────────────────────────────── */
+    .admin-shell {
+      display: flex;
+      min-height: 100vh;
+      font-family: var(--font-mono);
+      background: #000;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .admin-shell *::selection {
+      background: rgba(0,255,65,.25);
+      color: #fff;
+    }
+
+    /* ── Custom Scrollbar ──────────────────────────────────────── */
+    .admin-shell ::-webkit-scrollbar { width: 6px; }
+    .admin-shell ::-webkit-scrollbar-track { background: #000; }
+    .admin-shell ::-webkit-scrollbar-thumb {
+      background: #1a331a;
+      border-radius: 3px;
+    }
+    .admin-shell ::-webkit-scrollbar-thumb:hover { background: #00ff41; }
+
+    /* ── Sidebar ───────────────────────────────────────────────── */
+    .admin-sidebar {
+      width: 230px;
+      flex-shrink: 0;
+      background: #000;
+      border-right: 1px solid #1a331a;
+      box-shadow: 1px 0 10px rgba(0,255,65,.04);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .admin-sidebar__brand {
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+      padding: 1.25rem 1rem 1rem;
+      font-weight: 700;
+      font-size: .95rem;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid #1a331a;
+      text-shadow: 0 0 10px rgba(0,255,65,.4);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .admin-sidebar__brand div:last-child {
+      font-size: .6rem;
+      font-weight: 400;
+      color: var(--text-3);
+      text-transform: none;
+      letter-spacing: .02em;
+      text-shadow: none;
+    }
+
+    .admin-sidebar__section {
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      color: #004d1a;
+      text-transform: uppercase;
+      padding: 1.5rem 1rem .35rem;
+    }
+
+    .admin-sidebar__nav {
+      display: flex;
+      flex-direction: column;
+      padding: 0 .5rem;
+      gap: 1px;
+    }
+
+    .admin-sidebar__link {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .5rem .75rem;
+      border-radius: 3px;
+      font-size: .78rem;
+      font-weight: 500;
+      color: #00b33c;
+      text-decoration: none;
+      transition: all .15s;
+      border-left: 2px solid transparent;
+      letter-spacing: .02em;
+    }
+    .admin-sidebar__link:hover {
+      background: rgba(0,255,65,.04);
+      color: #00ff41;
+      border-left-color: #00ff41;
+      text-shadow: 0 0 8px rgba(0,255,65,.3);
+    }
+    .admin-sidebar__link.active {
+      background: rgba(220,20,60,.08);
+      color: #ff2d55;
+      border-left-color: #dc143c;
+      font-weight: 600;
+      text-shadow: 0 0 8px rgba(220,20,60,.3);
+    }
+
+    .admin-sidebar__footer {
+      margin-top: auto;
+      padding: 1rem;
+      border-top: 1px solid #1a331a;
+      font-size: .7rem;
+      color: #004d1a;
+    }
+    .admin-sidebar__footer a {
+      color: #00b33c;
+      text-decoration: none;
+    }
+    .admin-sidebar__footer a:hover {
+      color: #00ff41;
+      text-shadow: 0 0 6px rgba(0,255,65,.3);
+    }
+    .admin-sidebar__footer button {
+      font-family: var(--font-mono) !important;
+      color: #004d1a !important;
+      font-size: .7rem !important;
+    }
+    .admin-sidebar__footer button:hover {
+      color: #ff0033 !important;
+      text-shadow: 0 0 6px rgba(255,0,51,.3);
+    }
+
+    /* ── Main Area ─────────────────────────────────────────────── */
+    .admin-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+    }
+
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .6rem 1.5rem;
+      border-bottom: 1px solid #1a331a;
+      background: #050505;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .admin-topbar__title {
+      font-size: .8rem;
+      font-weight: 600;
+      color: #00ff41;
+      letter-spacing: .05em;
+      text-shadow: 0 0 8px rgba(0,255,65,.25);
+    }
+    .admin-topbar__title::before {
+      content: '> ';
+      color: #004d1a;
+    }
+    .admin-topbar__user {
+      font-size: .72rem;
+      color: #004d1a;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .admin-topbar__user a {
+      color: #00b33c !important;
+      text-decoration: none;
+      font-size: .72rem;
+    }
+    .admin-topbar__user a:hover {
+      color: #00ff41 !important;
+    }
+
+    .admin-content {
+      flex: 1;
+      padding: 2rem 2rem 4rem;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── Admin Header ──────────────────────────────────────────── */
+    .admin-shell .admin-header { margin-bottom: 1.5rem; }
+    .admin-shell .admin-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #00ff41;
+      text-shadow: 0 0 12px rgba(0,255,65,.3);
+      letter-spacing: .03em;
+    }
+    .admin-shell .admin-subtitle {
+      font-size: .78rem;
+      color: #004d1a;
+      margin-top: .25rem;
+    }
+
+    /* ── Admin Cards ───────────────────────────────────────────── */
+    .admin-shell .admin-card {
+      background: #0a0a0a;
+      border: 1px solid #1a331a;
+      border-radius: 4px;
+      box-shadow: 0 0 8px rgba(0,255,65,.03);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .admin-shell .admin-card:hover {
+      border-color: #00ff41;
+      box-shadow: 0 0 15px rgba(0,255,65,.08);
+    }
+    .admin-shell .admin-card__header {
+      padding: .85rem 1.1rem;
+      border-bottom: 1px solid #1a331a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .admin-shell .admin-card__title {
+      font-size: .82rem;
+      font-weight: 600;
+      color: #00ff41;
+      letter-spacing: .03em;
+    }
+    .admin-shell .admin-card__body {
+      padding: 1.1rem;
+    }
+
+    /* ── Admin Grid ────────────────────────────────────────────── */
+    .admin-shell .admin-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    /* ── Forms Override ────────────────────────────────────────── */
+    .admin-shell .form-label {
+      color: #00b33c;
+      font-size: .75rem;
+      font-family: var(--font-mono);
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+    .admin-shell .form-label::before {
+      content: '$ ';
+      color: #004d1a;
+    }
+
+    .admin-shell .form-input,
+    .admin-shell .form-textarea,
+    .admin-shell .form-select,
+    .admin-shell .form-control,
+    .admin-shell select,
+    .admin-shell input[type="text"],
+    .admin-shell input[type="email"],
+    .admin-shell input[type="url"],
+    .admin-shell input[type="number"],
+    .admin-shell input[type="password"],
+    .admin-shell input[type="file"],
+    .admin-shell textarea {
+      background: #050505;
+      border: 1px solid #1a331a;
+      border-radius: 3px;
+      color: #00ff41;
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      padding: .6rem .8rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .admin-shell .form-input:focus,
+    .admin-shell .form-textarea:focus,
+    .admin-shell .form-control:focus,
+    .admin-shell input:focus,
+    .admin-shell textarea:focus,
+    .admin-shell select:focus {
+      outline: none;
+      border-color: #00ff41;
+      box-shadow: 0 0 8px rgba(0,255,65,.2), inset 0 0 4px rgba(0,255,65,.05);
+      background: #080808;
+    }
+    .admin-shell .form-input::placeholder,
+    .admin-shell input::placeholder,
+    .admin-shell textarea::placeholder {
+      color: #1a331a;
+    }
+
+    .admin-shell .form-hint {
+      color: #004d1a;
+      font-size: .7rem;
+    }
+
+    /* ── Buttons Override ──────────────────────────────────────── */
+    .admin-shell .btn {
+      font-family: var(--font-mono);
+      font-size: .78rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      border-radius: 3px;
+      transition: all .2s;
+    }
+
+    .admin-shell .btn--primary {
+      background: #dc143c;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(220,20,60,.3);
+      border: 1px solid #dc143c;
+    }
+    .admin-shell .btn--primary:hover {
+      background: #ff2d55;
+      box-shadow: 0 0 20px rgba(220,20,60,.5);
+      transform: none;
+      filter: none;
+      color: #fff;
+    }
+
+    .admin-shell .btn--danger {
+      background: transparent;
+      color: #ff0033;
+      border: 1px solid #660000;
+      box-shadow: none;
+    }
+    .admin-shell .btn--danger:hover {
+      background: rgba(255,0,51,.1);
+      border-color: #ff0033;
+      box-shadow: 0 0 10px rgba(255,0,51,.2);
+      filter: none;
+    }
+
+    .admin-shell .btn--ghost {
+      background: transparent;
+      color: #00b33c;
+      border: 1px solid #1a331a;
+    }
+    .admin-shell .btn--ghost:hover {
+      border-color: #00ff41;
+      color: #00ff41;
+      background: rgba(0,255,65,.04);
+      box-shadow: 0 0 8px rgba(0,255,65,.1);
+    }
+
+    .admin-shell .btn--sm {
+      padding: .35rem .8rem;
+      font-size: .7rem;
+    }
+
+    /* ── Badges Override ───────────────────────────────────────── */
+    .admin-shell .badge {
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      letter-spacing: .05em;
+      border-radius: 2px;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+    .admin-shell .badge--pending {
+      background: transparent;
+      color: #ffb300;
+      border-color: rgba(255,179,0,.3);
+      text-shadow: 0 0 6px rgba(255,179,0,.3);
+    }
+    .admin-shell .badge--paid {
+      background: transparent;
+      color: #00ff41;
+      border-color: rgba(0,255,65,.3);
+      text-shadow: 0 0 6px rgba(0,255,65,.3);
+    }
+    .admin-shell .badge--expired,
+    .admin-shell .badge--failed {
+      background: transparent;
+      color: #ff0033;
+      border-color: rgba(255,0,51,.3);
+      text-shadow: 0 0 6px rgba(255,0,51,.3);
+    }
+    .admin-shell .badge--unfulfilled {
+      background: transparent;
+      color: #ff0033;
+      border-color: rgba(255,0,51,.3);
+    }
+    .admin-shell .badge--processing {
+      background: transparent;
+      color: #ffb300;
+      border-color: rgba(255,179,0,.3);
+    }
+    .admin-shell .badge--shipped {
+      background: transparent;
+      color: #00ccff;
+      border-color: rgba(0,204,255,.3);
+      text-shadow: 0 0 6px rgba(0,204,255,.3);
+    }
+    .admin-shell .badge--delivered {
+      background: transparent;
+      color: #00ff41;
+      border-color: rgba(0,255,65,.3);
+    }
+
+    /* ── Tables Override ───────────────────────────────────────── */
+    .admin-shell table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .78rem;
+    }
+    .admin-shell th {
+      background: #050505;
+      color: #00b33c;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: .68rem;
+      letter-spacing: .08em;
+      padding: .6rem .8rem;
+      border-bottom: 1px solid #1a331a;
+      text-align: left;
+    }
+    .admin-shell td {
+      padding: .55rem .8rem;
+      border-bottom: 1px solid #0d1a0d;
+      color: #00cc33;
+    }
+    .admin-shell tr:hover td {
+      background: rgba(0,255,65,.02);
+    }
+    .admin-shell table a {
+      color: #00ff41;
+    }
+    .admin-shell table a:hover {
+      text-shadow: 0 0 6px rgba(0,255,65,.4);
+    }
+
+    /* ── Flash Messages ────────────────────────────────────────── */
+    .admin-shell .demo-banner {
+      font-family: var(--font-mono);
+      font-size: .78rem;
+      border-radius: 3px;
+      padding: .75rem 1rem;
+      border: 1px solid;
+    }
+
+    /* ── Text utilities ────────────────────────────────────────── */
+    .admin-shell .text-sm { font-size: .75rem; }
+    .admin-shell .text-muted { color: #004d1a !important; }
+    .admin-shell code {
+      background: #050505;
+      border: 1px solid #1a331a;
+      padding: .1rem .4rem;
+      border-radius: 2px;
+      font-size: .75rem;
+      color: #00ff41;
+    }
+
+    /* ── Links inside admin ────────────────────────────────────── */
+    .admin-shell a {
+      color: #00ff41;
+    }
+    .admin-shell a:hover {
+      color: #66ff8c;
+      text-shadow: 0 0 8px rgba(0,255,65,.3);
+    }
+
+    /* ── Dashboard Stat Boxes (overflow fix) ───────────────────── */
+    .admin-shell .checkout-panel {
+      background: #0a0a0a;
+      border: 1px solid #1a331a;
+      border-radius: 4px;
+      padding: 1rem;
+      overflow: hidden;
+    }
+    .admin-shell .checkout-panel:hover {
+      border-color: #00ff41;
+      box-shadow: 0 0 10px rgba(0,255,65,.06);
+    }
+    .admin-shell .checkout-panel div[style*="font-size:1.8rem"] {
+      font-size: 1.2rem !important;
+      overflow-wrap: break-word;
+      word-break: break-all;
+      line-height: 1.3;
+    }
+
+    /* ── Scanline overlay (subtle) ─────────────────────────────── */
+    .admin-main::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 230px;
+      right: 0;
+      bottom: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,255,65,.008) 2px,
+        rgba(0,255,65,.008) 4px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    .admin-content { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+
+<div class="admin-shell">
+
+  {# ── Sidebar ─────────────────────────────────────────────────── #}
+  <aside class="admin-sidebar">
+
+    <a href="/manage" class="admin-sidebar__brand">
+      <div>{{ app_name }}</div>
+      <div style="font-size:.7rem;font-weight:400;color:var(--text-2)">Yönetim Paneli</div>
+    </a>
+
+    <div class="admin-sidebar__section">Genel</div>
+    <nav class="admin-sidebar__nav">
+      <a href="/manage"         class="admin-sidebar__link {{ active_nav == 'dashboard' ? 'active' : '' }}">
+        Dashboard
+      </a>
+      <a href="/manage/orders"  class="admin-sidebar__link {{ active_nav == 'orders' ? 'active' : '' }}">
+        Siparişler
+      </a>
+      <a href="/manage/users"   class="admin-sidebar__link {{ active_nav == 'users' ? 'active' : '' }}">
+        Kullanıcılar
+      </a>
+    </nav>
+
+    <div class="admin-sidebar__section">İçerik</div>
+    <nav class="admin-sidebar__nav">
+      <a href="/manage/products"   class="admin-sidebar__link {{ active_nav == 'products' ? 'active' : '' }}">
+        Ürünler
+      </a>
+      <a href="/manage/categories" class="admin-sidebar__link {{ active_nav == 'categories' ? 'active' : '' }}">
+        Kategoriler
+      </a>
+      <a href="/manage/promos"     class="admin-sidebar__link {{ active_nav == 'promos' ? 'active' : '' }}">
+        Promolar
+      </a>
+      <a href="/manage/homepage"   class="admin-sidebar__link {{ active_nav == 'homepage' ? 'active' : '' }}">
+        Anasayfa
+      </a>
+      <a href="/manage/about"      class="admin-sidebar__link {{ active_nav == 'about' ? 'active' : '' }}">
+        Hakkımızda
+      </a>
+      <a href="/manage/nav"        class="admin-sidebar__link {{ active_nav == 'nav' ? 'active' : '' }}">
+        Menü
+      </a>
+      <a href="/manage/footer-links" class="admin-sidebar__link {{ active_nav == 'footer_links' ? 'active' : '' }}">
+        Footer Linkleri
+      </a>
+      <a href="/manage/appearance" class="admin-sidebar__link {{ active_nav == 'appearance' ? 'active' : '' }}">
+        Site Görünümü
+      </a>
+      <a href="/manage/pwa" class="admin-sidebar__link {{ active_nav == 'pwa' ? 'active' : '' }}">
+        PWA
+      </a>
+    </nav>
+
+    <div class="admin-sidebar__section">Güvenlik</div>
+    <nav class="admin-sidebar__nav">
+      <a href="/manage/settings"           class="admin-sidebar__link {{ active_nav == 'settings' ? 'active' : '' }}">
+        PGP & Site Ayarları
+      </a>
+      <a href="/manage/audit-log"         class="admin-sidebar__link {{ active_nav == 'audit' ? 'active' : '' }}">
+        Güvenlik Logu
+      </a>
+      <a href="/manage/profile/2fa-setup" class="admin-sidebar__link {{ active_nav == '2fa' ? 'active' : '' }}">
+        2FA Kurulumu
+      </a>
+    </nav>
+
+    <div class="admin-sidebar__footer">
+      {% if auth_user %}
+        <div style="margin-bottom:.5rem">👤 {{ auth_user.username }}</div>
+        <a href="/">← Mağazaya Dön</a><br>
+        <form action="/manage/logout" method="post" style="margin-top:.4rem">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" style="background:none;border:none;color:var(--text-2);font:inherit;cursor:pointer;font-size:.78rem;padding:0">
+            Çıkış Yap
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+  </aside>
+
+  {# ── Main ─────────────────────────────────────────────────────── #}
+  <div class="admin-main">
+
+    <div class="admin-topbar">
+      <span class="admin-topbar__title">{% block topbar_title %}{% endblock %}</span>
+      <div class="admin-topbar__user">
+        {% if auth_user %}
+          <span>{{ auth_user.username }}</span>
+          <span style="color:var(--border)">|</span>
+        {% endif %}
+        <a href="/" style="color:var(--text-2);text-decoration:none;font-size:.78rem">← Mağaza</a>
+      </div>
+    </div>
+
+    <main class="admin-content">
+      {% if flash_error %}
+        <div class="demo-banner" style="margin-bottom:1.25rem;border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.08)">
+          <span class="demo-banner__icon">⚠️</span><span>{{ flash_error }}</span>
+        </div>
+      {% endif %}
+      {% if flash_success %}
+        <div class="demo-banner" style="margin-bottom:1.25rem;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)">
+          <span class="demo-banner__icon">✅</span><span>{{ flash_success }}</span>
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+</div>
+
+</body>
+</html>

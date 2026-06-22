@@ -1,0 +1,49 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Link Düzenle — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'footer_links' %}
+{% block topbar_title %}Link Düzenle{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:1.5rem">
+  <a href="/manage/footer-links" class="btn btn--sm btn--ghost">← Footer Linkleri</a>
+</div>
+
+<div style="max-width:480px">
+  <div class="checkout-panel">
+    <h1 style="font-size:1.2rem;font-weight:700;margin:0 0 1.25rem">Link Düzenle</h1>
+
+    {% if flash_error %}
+      <div class="alert alert--error" style="margin-bottom:1rem">⚠️ {{ flash_error }}</div>
+    {% endif %}
+
+    <form action="/manage/footer-links/{{ link.id }}/edit" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label class="form-label">İkon (Emoji)</label>
+        <input type="text" name="icon" class="form-input" value="{{ link.icon }}" maxlength="10" placeholder="💬">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Etiket *</label>
+        <input type="text" name="label" class="form-input" value="{{ link.label }}" maxlength="120" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">URL</label>
+        <input type="url" name="url" class="form-input" value="{{ link.url }}" placeholder="https://...">
+        <p class="form-hint">Boş bırakılabilir</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Sıra</label>
+        <input type="number" name="sort_order" class="form-input" value="{{ link.sort_order }}" min="0" max="99">
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--block">Kaydet</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

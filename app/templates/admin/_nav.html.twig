@@ -1,0 +1,19 @@
+{# ─── Admin Nav Partial ─── #}
+{# Usage: {% include 'admin/_nav.html.twig' with {active: 'dashboard'} %} #}
+{# active values: dashboard, homepage, about, products, categories, promos, nav, users, audit #}
+<div style="display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap">
+  <a href="/manage"                     class="btn btn--sm {{ active == 'dashboard'  ? 'btn--primary' : 'btn--ghost' }}">📊 Dashboard</a>
+  <a href="/manage/orders"              class="btn btn--sm {{ active == 'orders'     ? 'btn--primary' : 'btn--ghost' }}">📋 Siparişler</a>
+  <a href="/manage/homepage"            class="btn btn--sm {{ active == 'homepage'   ? 'btn--primary' : 'btn--ghost' }}">🏠 Anasayfa</a>
+  <a href="/manage/about"               class="btn btn--sm {{ active == 'about'      ? 'btn--primary' : 'btn--ghost' }}">ℹ️ Hakkımızda</a>
+  <a href="/manage/products"            class="btn btn--sm {{ active == 'products'   ? 'btn--primary' : 'btn--ghost' }}">📦 Ürünler</a>
+  <a href="/manage/categories"          class="btn btn--sm {{ active == 'categories' ? 'btn--primary' : 'btn--ghost' }}">🏷️ Kategoriler</a>
+  <a href="/manage/promos"              class="btn btn--sm {{ active == 'promos'     ? 'btn--primary' : 'btn--ghost' }}">🎟️ Promolar</a>
+  <a href="/manage/nav"                 class="btn btn--sm {{ active == 'nav'        ? 'btn--primary' : 'btn--ghost' }}">🔗 Menü</a>
+  <a href="/manage/users"               class="btn btn--sm {{ active == 'users'      ? 'btn--primary' : 'btn--ghost' }}">👥 Kullanıcılar</a>
+  <a href="/manage/audit-log"           class="btn btn--sm {{ active == 'audit'      ? 'btn--primary' : 'btn--ghost' }}">🛡️ Güvenlik Logu</a>
+  <a href="/manage/profile/2fa-setup"   class="btn btn--sm {{ active == '2fa'        ? 'btn--primary' : 'btn--ghost' }}">🔐 2FA Kurulumu</a>
+  <a href="/manage/settings"            class="btn btn--sm {{ active == 'settings'   ? 'btn--primary' : 'btn--ghost' }}">⚙️ Site Ayarları</a>
+  <a href="/manage/footer-links"        class="btn btn--sm {{ active == 'footer_links' ? 'btn--primary' : 'btn--ghost' }}">🔗 Footer Linkleri</a>
+  <a href="/manage/pwa"                 class="btn btn--sm {{ active == 'pwa'        ? 'btn--primary' : 'btn--ghost' }}">📱 PWA</a>
+</div>

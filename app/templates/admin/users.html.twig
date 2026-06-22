@@ -1,0 +1,119 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Yönetici — Kullanıcılar | {{ app_name }}{% endblock %}
+
+{% set active_nav = 'users' %}
+{% block topbar_title %}Kullanıcılar{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>👥 Kullanıcı Yönetimi</h1>
+    <p>Toplam <strong>{{ users|length }}</strong> kullanıcı kayıtlı.</p>
+  </div>
+
+  {# Stats #}
+  {% set admin_count = 0 %}
+  {% set customer_count = 0 %}
+  {% for u in users %}
+    {% if u.role == 'admin' %}{% set admin_count = admin_count + 1 %}
+    {% else %}{% set customer_count = customer_count + 1 %}{% endif %}
+  {% endfor %}
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem">
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--accent-lt)">{{ users|length }}</div>
+      <div class="text-muted text-sm">Toplam Kullanıcı</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--warning)">{{ admin_count }}</div>
+      <div class="text-muted text-sm">Admin</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--success)">{{ customer_count }}</div>
+      <div class="text-muted text-sm">Müşteri</div>
+    </div>
+  </div>
+
+  {% if users is empty %}
+    <p class="text-muted">Kayıtlı kullanıcı yok.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+            <tr>
+              <th>#</th>
+              <th>Kullanıcı Adı</th>
+              <th>Rol</th>
+              <th>İl</th>
+              <th>Sipariş</th>
+              <th>Kayıt Tarihi</th>
+              <th>Son Giriş</th>
+              <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr style="{{ auth_user.id == user.id ? 'background:rgba(124,58,237,0.05)' : '' }}">
+            <td class="mono" style="font-size:.8rem;color:var(--text-2)">#{{ user.id }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.6rem">
+                <div style="width:32px;height:32px;border-radius:50%;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0">
+                  {{ user.username|slice(0,1)|upper }}
+                </div>
+                <div>
+                  <div style="font-weight:600">{{ user.username }}</div>
+                  {% if auth_user.id == user.id %}
+                    <div style="font-size:.72rem;color:var(--accent-lt)">→ Bu sizsiniz</div>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td>
+              {% if user.role == 'admin' %}
+                <span class="badge" style="background:rgba(245,158,11,.15);color:var(--warning)">⭐ Admin</span>
+              {% else %}
+                <span class="badge" style="background:rgba(16,185,129,.1);color:var(--success)">👤 Müşteri</span>
+              {% endif %}
+            </td>
+              <td style="font-size:.82rem;color:var(--text-2)">
+                {{ user.city ? user.city : '—' }}
+              </td>
+              <td>
+                <span class="badge" style="background:rgba(124,58,237,.1);color:var(--accent-lt)">
+                  {{ user.order_count }}
+                </span>
+              </td>
+              <td style="font-size:.82rem;color:var(--text-2)">{{ user.created_at|slice(0,10) }}</td>
+              <td style="font-size:.82rem;color:var(--text-2)">
+                {{ user.last_login_at ? user.last_login_at|slice(0,16) : '—' }}
+              </td>
+            <td>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+                <a href="/manage/users/{{ user.id }}" class="btn btn--sm btn--ghost">Detay</a>
+                {% if auth_user.id != user.id %}
+                  {# Role toggle #}
+                  <form action="/manage/users/{{ user.id }}/role" method="post" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="role" value="{{ user.role == 'admin' ? 'customer' : 'admin' }}">
+                    <button class="btn btn--ghost btn--sm" title="Rolü değiştir">
+                      {{ user.role == 'admin' ? '↓ Müşteri Yap' : '↑ Admin Yap' }}
+                    </button>
+                  </form>
+
+                  {# Delete #}
+                  <form action="/manage/users/{{ user.id }}/delete" method="post" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn--danger btn--sm">Sil</button>
+                  </form>
+                {% else %}
+                  <span class="text-muted text-sm">—</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Sayfa Yönetimi — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'pages' %}
+{% block topbar_title %}Sayfalar{% endblock %}
+{% block content %}
+
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1>📄 Sayfa Yönetimi</h1>
+      <p>{{ pages|length }} sayfa tanımlı.</p>
+    </div>
+    <a href="/manage/pages/create" class="btn btn--primary">+ Yeni Sayfa</a>
+  </div>
+
+  {% if pages is empty %}
+    <p class="text-muted">Henüz sayfa yok. "Yeni Sayfa" ile başlayın.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Başlık</th>
+            <th>Slug</th>
+            <th>Sıra</th>
+            <th>Navbar</th>
+            <th>Durum</th>
+            <th>Güncelleme</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pages %}
+          <tr style="{{ not p.is_active ? 'opacity:.5' : '' }}">
+            <td class="mono" style="font-size:.8rem;color:var(--text-2)">#{{ p.id }}</td>
+            <td style="font-weight:600">
+              <a href="/p/{{ p.slug }}" target="_blank" style="color:var(--text)">{{ p.title }}</a>
+            </td>
+            <td class="mono" style="font-size:.8rem;color:var(--text-2)">/p/{{ p.slug }}</td>
+            <td style="text-align:center">{{ p.sort_order }}</td>
+            <td style="text-align:center">
+              {% if p.show_in_nav %}
+                <span class="badge" style="background:rgba(16,185,129,.1);color:var(--success)">✓</span>
+              {% else %}
+                <span style="color:var(--text-3)">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.is_active %}
+                <span class="badge" style="background:rgba(16,185,129,.1);color:var(--success)">Aktif</span>
+              {% else %}
+                <span class="badge" style="background:rgba(239,68,68,.1);color:#ef4444">Pasif</span>
+              {% endif %}
+            </td>
+            <td style="font-size:.82rem;color:var(--text-2)">{{ p.updated_at|slice(0,10) }}</td>
+            <td>
+              <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                <a href="/manage/pages/{{ p.id }}/edit" class="btn btn--ghost btn--sm">Düzenle</a>
+                <form action="/manage/pages/{{ p.id }}/toggle" method="post" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--sm {{ p.is_active ? 'btn--danger' : 'btn--success' }}">
+                    {{ p.is_active ? 'Pasif' : 'Aktif' }}
+                  </button>
+                </form>
+                <form action="/manage/pages/{{ p.id }}/delete" method="post" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--danger btn--sm">Sil</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+{% endblock %}

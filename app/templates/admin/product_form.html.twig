@@ -1,0 +1,164 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}{{ product ? 'Ürün Düzenle' : 'Yeni Ürün' }} — {{ app_name }}{% endblock %}
+{% set active_nav = 'products' %}
+{% block topbar_title %}{{ product ? 'Ürün Düzenle' : 'Yeni Ürün' }}{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>{{ product ? '✏️ Ürün Düzenle' : '➕ Yeni Ürün' }}</h1>
+    <p>{{ product ? product.name : 'Yeni bir ürün oluştur' }}</p>
+  </div>
+
+  <form action="{{ action }}" method="post" id="product-form"
+        enctype="multipart/form-data"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    {# ─── Temel Bilgiler ─── #}
+    <div class="form-group">
+      <label class="form-label" for="name">Ürün Adı *</label>
+      <input id="name" type="text" name="name" class="form-control"
+             value="{{ product.name ?? '' }}" required placeholder="Alpha Service">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="slug">
+        Slug *
+        <span style="font-weight:400;font-size:.8rem;color:var(--text-2)">(URL: /products/slug-buraya, sadece küçük harf/rakam/tire)</span>
+      </label>
+      <input id="slug" type="text" name="slug" class="form-control"
+             value="{{ product.slug ?? '' }}" required
+             pattern="[a-z0-9-]+" placeholder="alpha-service">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">Açıklama</label>
+      <textarea id="description" name="description" class="form-control"
+                rows="4" placeholder="Ürün açıklaması...">{{ product.description ?? '' }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="category_id">Kategori</label>
+      <select id="category_id" name="category_id" class="form-control">
+        <option value="">— Kategori seç —</option>
+        {% for cat in categories ?? [] %}
+          <option value="{{ cat.id }}"
+            {{ product.category_id is defined and product.category_id == cat.id ? 'selected' : '' }}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+
+    {# ─── Medya (Resim + Video) ─── #}
+    <div class="form-group">
+      <label class="form-label">Ürün Medyası</label>
+      <p class="text-muted text-sm" style="margin-bottom:.75rem">
+        <strong>Resim:</strong> JPG, PNG, WebP · max 5 MB &nbsp;|&nbsp;
+        <strong>Video:</strong> MP4, WebM, OGV · max 50 MB &nbsp;|&nbsp;
+        Birden fazla seçilebilir
+      </p>
+
+      {# Mevcut medya (edit modunda) #}
+      {% if images is defined and images|length > 0 %}
+        <div class="img-preview-grid" style="margin-bottom:1rem">
+          {% for media in images %}
+          <div class="img-preview-item">
+            {% if media.media_type == 'video' %}
+              <video src="/uploads/products/{{ media.filename }}" muted loop
+                     style="width:100%;height:100%;object-fit:cover;border-radius:8px"></video>
+              <span class="img-preview-item__badge" style="background:var(--accent)">▶ Video</span>
+            {% else %}
+              <img src="/uploads/products/{{ media.filename }}" alt="Medya #{{ media.id }}">
+              {% if loop.first %}
+                <span class="img-preview-item__badge">Ana</span>
+              {% endif %}
+            {% endif %}
+            <form action="/manage/products/{{ product.id }}/images/{{ media.id }}/delete"
+                  method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="img-preview-item__remove" title="Sil"
+                      onclick="return confirm('Bu görseli silmek istediğinize emin misiniz?')">✕</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="text-muted text-sm" style="margin-bottom:.75rem">
+          {{ images|length }} medya dosyası yüklü. Yeni eklemek için aşağıyı kullanın:
+        </p>
+      {% endif %}
+
+      {# Medya yükleme alanı #}
+      <div class="upload-zone">
+        <input type="file" name="media[]" id="media-input"
+               accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/ogg"
+               multiple>
+        <div class="upload-zone__icon">🖼️ 🎬</div>
+        <div class="upload-zone__label">Resim veya Video seçmek için tıkla</div>
+        <div class="upload-zone__hint">JPG, PNG, WebP (max 5 MB) · MP4, WebM, OGV (max 50 MB)</div>
+      </div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+
+    {# ─── Fiyat Paketleri ─── #}
+    <div style="margin-bottom:1rem">
+      <label class="form-label">Fiyat Paketleri</label>
+      <p class="text-muted text-sm" style="margin-bottom:.75rem">
+        Adet ve fiyat girilmemiş satırlar yoksayılır.
+      </p>
+    </div>
+
+    {# Tablo başlığı — 4 sütun #}
+    <div style="display:grid;grid-template-columns:80px 130px 110px;gap:.5rem .75rem;align-items:center;margin-bottom:.4rem">
+      <span class="form-label" style="margin:0;font-size:.75rem">Adet</span>
+      <span class="form-label" style="margin:0;font-size:.75rem">Fiyat (USD)</span>
+      <span class="form-label" style="margin:0;font-size:.75rem;color:var(--text-2)">Birim (otomatik)</span>
+    </div>
+
+    {% set existing = packages ?? [] %}
+    {% for i in 0..9 %}
+      {% set pkg = existing[i] ?? null %}
+      {% set unitPrice = pkg and pkg.quantity > 0 ? (pkg.price_usd / pkg.quantity)|number_format(3) : '' %}
+      <div style="display:grid;grid-template-columns:80px 130px 110px;gap:.5rem .75rem;margin-bottom:.45rem;align-items:center">
+        <input type="number" name="pkg_qty[]" min="1" max="99999" class="form-control"
+               value="{{ pkg.quantity ?? '' }}" placeholder="1">
+        <input type="number" name="pkg_price[]" min="0.01" step="0.01" class="form-control"
+               value="{{ pkg.price_usd ?? '' }}" placeholder="49.99">
+        <span style="font-size:.82rem;color:var(--text-2);padding-left:.25rem">
+          {{ unitPrice ? '$' ~ unitPrice : '—' }}
+        </span>
+      </div>
+    {% endfor %}
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+
+    {# ─── Teslimat Seçenekleri ─── #}
+    <div class="form-group">
+      <label class="form-label" for="delivery_options">Teslimat Seçenekleri</label>
+      <p class="text-muted text-sm" style="margin-bottom:.5rem">
+        Her satıra bir seçenek yazın. Boş bırakılırsa ürün için teslimat seçimi istenmez.
+      </p>
+      <textarea id="delivery_options" name="delivery_options" class="form-control" rows="5"
+                style="font-family:'JetBrains Mono',monospace;font-size:.85rem"
+                placeholder="Kargo&#10;Ankara Kurye&#10;İstanbul Kurye&#10;İzmir Kurye">{{ product.delivery_options ?? '' }}</textarea>
+      <p class="form-hint">
+        Örnek: <code>Kargo</code>, <code>Ankara Kurye</code>, <code>İstanbul Kurye</code> — her biri ayrı satırda.
+        Müşteri ürün sayfasında bu seçeneklerden birini seçmek zorunda kalır.
+      </p>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn btn--primary">
+        {{ product ? 'Güncelle' : 'Oluştur' }}
+      </button>
+      <a href="/manage/products" class="btn btn--ghost">İptal</a>
+    </div>
+  </form>
+
+{% endblock %}
+

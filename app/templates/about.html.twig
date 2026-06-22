@@ -1,0 +1,56 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Hakkımızda — {{ app_name }}{% endblock %}
+{% block description %}{{ app_name }} hakkında bilgi edinin. Gizlilik odaklı, güvenli alışveriş platformu.{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Hakkımızda</h1>
+    <p>Güvenliğiniz ve gizliliğiniz bizim önceliğimizdir. Bir karta tıklayarak daha fazla bilgi alın.</p>
+  </div>
+</div>
+
+{# ══════════════════════════════════════════════════════
+   PURE CSS RADIO HACK
+   — 1 adet "sıfırlayıcı" radio (varsayılan seçili)
+   — her kart için 1 radio
+   ══════════════════════════════════════════════════════ #}
+<input type="radio" name="about-focus" id="af-none" class="about-toggle" checked>
+{% for key, item in about_items %}
+  <input type="radio" name="about-focus" id="af-{{ key }}" class="about-toggle">
+{% endfor %}
+
+{# Backdrop overlay — tıklamak hepsini kapatır (af-none'ı seçer) #}
+<label for="af-none" class="about-overlay" aria-hidden="true"></label>
+
+<div class="container">
+  <div class="about-grid">
+    {% for key, item in about_items %}
+    <div class="about-wrap" id="wrap-{{ key }}">
+
+      {# Kartın tamamı label — tıklamak ilgili radio'yu seçer #}
+      <label class="about-card" for="af-{{ key }}" aria-label="{{ item.title }} hakkında daha fazla bilgi">
+
+        {# Watermark ikon #}
+        <span class="about-card__watermark" aria-hidden="true">{{ item.icon }}</span>
+
+        {# Ön yüz içerik #}
+        <span class="about-card__icon" aria-hidden="true">{{ item.icon }}</span>
+        <h2 class="about-card__title">{{ item.title }}</h2>
+        <p class="about-card__summary">{{ item.summary }}</p>
+
+        {# Detay içerik (genişleme anında görünür) #}
+        <div class="about-card__detail">{{ item.detail|raw }}</div>
+
+        <span class="about-card__cta">Daha fazla →</span>
+        <span class="about-card__cta-close">↑ Kapat</span>
+      </label>
+
+      {# ✕ Kapatma butonu — af-none'ı seçen AYRI bir label (nested label hatası yok) #}
+      <label class="about-x-btn" for="af-none" aria-label="Kapat">✕</label>
+
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

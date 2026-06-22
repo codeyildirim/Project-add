@@ -1,0 +1,112 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Site Görünümü — Yönetici{% endblock %}
+{% set active_nav = 'appearance' %}
+{% block topbar_title %}🎨 Site Görünümü{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h1 class="admin-title">🎨 Site Görünümü</h1>
+  <p class="admin-subtitle">Masaüstü ve mobil arka plan medyasını yönetin. Görsel veya video yükleyebilirsiniz — JavaScript kullanılmaz.</p>
+</div>
+
+<form action="/manage/appearance" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+    {# ── Masaüstü Arka Plan ── #}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h2 class="admin-card__title">🖥️ Masaüstü Arka Plan</h2>
+        <span style="font-size:.75rem;padding:.25rem .6rem;border-radius:6px;background:rgba(59,130,246,.1);color:#3b82f6;font-weight:600">
+          Görsel veya Video
+        </span>
+      </div>
+      <div class="admin-card__body">
+
+        {# Mevcut medya önizlemesi #}
+        {% if settings.bg_desktop is defined and settings.bg_desktop %}
+          {% set bg_desktop_clean = settings.bg_desktop|split('?')|first %}
+          <div style="margin-bottom:1rem;border-radius:10px;overflow:hidden;border:1px solid var(--border);position:relative">
+            {% if bg_desktop_clean ends with '.mp4' or bg_desktop_clean ends with '.webm' %}
+              <video src="{{ settings.bg_desktop }}" muted autoplay loop playsinline
+                     style="width:100%;height:200px;object-fit:cover;display:block"></video>
+            {% else %}
+              <img src="{{ settings.bg_desktop }}" alt="Masaüstü Arka Plan"
+                   style="width:100%;height:200px;object-fit:cover;display:block">
+            {% endif %}
+            <div style="position:absolute;bottom:0;left:0;right:0;padding:.5rem .75rem;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:.75rem">
+              Aktif: {{ settings.bg_desktop }}
+            </div>
+          </div>
+        {% else %}
+          <div style="margin-bottom:1rem;border-radius:10px;padding:2.5rem;text-align:center;border:2px dashed var(--border);color:var(--text-2)">
+            <div style="font-size:2rem;margin-bottom:.4rem">🖼️</div>
+            <div style="font-size:.85rem">Henüz masaüstü arka planı yüklenmedi</div>
+          </div>
+        {% endif %}
+
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Yeni Medya Yükle</label>
+          <input type="file" name="bg_desktop" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" class="form-input" style="padding:.45rem">
+          <p class="form-hint" style="margin-top:.35rem">JPG, PNG, WebP, MP4 veya WebM • Görsel maks. 5 MB, Video maks. 50 MB</p>
+        </div>
+      </div>
+    </div>
+
+    {# ── Mobil Arka Plan ── #}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h2 class="admin-card__title">📱 Mobil Arka Plan</h2>
+        <span style="font-size:.75rem;padding:.25rem .6rem;border-radius:6px;background:rgba(168,85,247,.1);color:#a855f7;font-weight:600">
+          Görsel veya Video
+        </span>
+      </div>
+      <div class="admin-card__body">
+
+        {# Mevcut medya önizlemesi #}
+        {% if settings.bg_mobile is defined and settings.bg_mobile %}
+          {% set bg_mobile_clean = settings.bg_mobile|split('?')|first %}
+          <div style="margin-bottom:1rem;border-radius:10px;overflow:hidden;border:1px solid var(--border);position:relative;max-width:300px">
+            {% if bg_mobile_clean ends with '.mp4' or bg_mobile_clean ends with '.webm' %}
+              <video src="{{ settings.bg_mobile }}" muted autoplay loop playsinline
+                     style="width:100%;height:260px;object-fit:cover;display:block"></video>
+            {% else %}
+              <img src="{{ settings.bg_mobile }}" alt="Mobil Arka Plan"
+                   style="width:100%;height:260px;object-fit:cover;display:block">
+            {% endif %}
+            <div style="position:absolute;bottom:0;left:0;right:0;padding:.5rem .75rem;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:.75rem">
+              Aktif: {{ settings.bg_mobile }}
+            </div>
+          </div>
+        {% else %}
+          <div style="margin-bottom:1rem;border-radius:10px;padding:2.5rem;text-align:center;border:2px dashed var(--border);color:var(--text-2);max-width:300px">
+            <div style="font-size:2rem;margin-bottom:.4rem">📱</div>
+            <div style="font-size:.85rem">Henüz mobil arka planı yüklenmedi</div>
+          </div>
+        {% endif %}
+
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Yeni Medya Yükle</label>
+          <input type="file" name="bg_mobile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" class="form-input" style="padding:.45rem">
+          <p class="form-hint" style="margin-top:.35rem">JPG, PNG, WebP, MP4 veya WebM • Görsel maks. 5 MB, Video maks. 50 MB</p>
+        </div>
+      </div>
+    </div>
+
+    {# ── Bilgi Kutusu ── #}
+    <div style="padding:1rem 1.25rem;border-radius:10px;background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.15);font-size:.82rem;line-height:1.65;color:var(--text-2)">
+      <strong style="color:var(--text)">💡 Nasıl Çalışır?</strong><br>
+      Görsel yüklerseniz WebP'ye dönüştürülür ve GD ile yeniden işlenir.
+      Video yüklerseniz olduğu gibi kaydedilir ve arka planda otomatik oynatılır (sessiz, döngüde).
+      Masaüstü medyası geniş ekranlarda, mobil medyası dar ekranlarda CSS <code>@media</code> sorgusu ile otomatik gösterilir.
+      <strong>JavaScript kullanılmaz.</strong>
+    </div>
+
+  </div>
+
+  <div style="margin-top:1.5rem">
+    <button type="submit" class="btn btn--primary">💾 Medyayı Kaydet</button>
+  </div>
+</form>
+{% endblock %}

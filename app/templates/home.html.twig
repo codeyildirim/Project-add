@@ -1,0 +1,25 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ app_name }}{% endblock %}
+{% block description %}Güvenli, gizlilik odaklı alışveriş platformu.{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  {# ─── Dinamik Resimli Kutular ─── #}
+  {% if home_boxes|length > 0 %}
+    <div class="home-boxes" style="margin-top:2rem">
+      {% for box in home_boxes %}
+        {% if box.image and box.url %}
+          <a href="{{ box.url }}" class="home-box">
+            <img src="{{ box.image }}" alt="{{ box.label|default('') }}" loading="lazy">
+            {% if box.label %}
+              <div class="home-box__label">{{ box.label }}</div>
+            {% endif %}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

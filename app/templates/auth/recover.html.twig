@@ -1,0 +1,45 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Hesap Kurtarma — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box">
+    <h1 class="auth-box__title">Hesap Kurtarma</h1>
+    <p class="auth-box__sub">Kurtarma anahtarınızı kullanarak yeni şifre belirleyin.</p>
+
+    <form action="/auth/recover" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label class="form-label" for="username">Kullanıcı Adı *</label>
+        <input type="text" id="username" name="username" class="form-input" required autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="recovery_key">Kurtarma Anahtarı *</label>
+        <input type="text" id="recovery_key" name="recovery_key" class="form-input mono"
+               required placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+               autocomplete="off">
+        <p class="form-hint">Kayıt sırasında size verilen anahtarı girin.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="new_password">Yeni Şifre *</label>
+        <input type="password" id="new_password" name="new_password" class="form-input"
+               required minlength="12" autocomplete="new-password">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="new_password_confirm">Yeni Şifre Tekrar *</label>
+        <input type="password" id="new_password_confirm" name="new_password_confirm" class="form-input"
+               required autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--block">Şifremi Sıfırla</button>
+    </form>
+
+    <div class="auth-divider">veya</div>
+    <a href="/auth/login" class="btn btn--ghost btn--block">Giriş Yap</a>
+  </div>
+</div>
+{% endblock %}

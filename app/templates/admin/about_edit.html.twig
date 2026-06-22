@@ -1,0 +1,63 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Box Düzenle — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'about' %}
+{% block topbar_title %}Hakkımızda — Box Düzenle{% endblock %}
+{% block content %}
+
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1>Box Düzenle</h1>
+      <p>Mevcut içeriği değiştirin ve kaydedin.</p>
+    </div>
+    <a href="/manage/about" class="btn btn--ghost">← Geri</a>
+  </div>
+
+  <form action="/manage/about/{{ index }}/edit" method="post"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    {# ─── İkon ─── #}
+    <div class="form-group">
+      <label class="form-label" for="ab-icon">İkon (emoji veya metin)</label>
+      <input id="ab-icon" type="text" name="icon" class="form-control"
+             value="{{ box.icon }}" maxlength="10"
+             style="font-size:1.4rem;text-align:center;max-width:120px"
+             placeholder="ör: ★">
+      <p class="form-hint">İstediğiniz emoji ya da sembolü yazın.</p>
+    </div>
+
+    {# ─── Başlık ─── #}
+    <div class="form-group">
+      <label class="form-label" for="ab-title">Başlık *</label>
+      <input id="ab-title" type="text" name="title" class="form-control"
+             value="{{ box.title }}" required>
+    </div>
+
+    {# ─── Özet ─── #}
+    <div class="form-group">
+      <label class="form-label" for="ab-summary">Özet (kart ön yüzü) *</label>
+      <input id="ab-summary" type="text" name="summary" class="form-control"
+             value="{{ box.summary }}" required>
+      <p class="form-hint">Kısa açıklama — kart üzerinde görünür.</p>
+    </div>
+
+    {# ─── Detay ─── #}
+    <div class="form-group">
+      <label class="form-label" for="ab-detail">
+        Detay İçerik <span style="font-weight:400;font-size:.8rem;color:var(--text-2)">— karta tıklanınca açılır, HTML destekler</span>
+      </label>
+      <textarea id="ab-detail" name="detail" class="form-control" rows="10"
+                style="font-family:'JetBrains Mono',monospace;font-size:.83rem">{{ box.detail }}</textarea>
+      <p class="form-hint">⚠️ HTML doğrudan render edilir. Yalnızca güvenilir içerik girin.</p>
+    </div>
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn btn--primary">Kaydet</button>
+      <a href="/manage/about" class="btn btn--ghost">İptal</a>
+    </div>
+  </form>
+
+
+
+{% endblock %}

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İnsan mısınız? — {{ app_name }}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      padding: 1rem;
+    }
+    .captcha-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 660px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(0,0,0,.4);
+    }
+    .captcha-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 .35rem;
+    }
+    .captcha-sub {
+      color: var(--text-2);
+      font-size: .92rem;
+      margin: 0 0 1.5rem;
+    }
+    .captcha-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      cursor: crosshair;
+    }
+    .captcha-wrap img {
+      width: 600px;
+      height: 380px;
+      max-width: 100%;
+      display: block;
+    }
+    /* Şeffaf tıklama butonu — her daire için */
+    .captcha-wrap .circle-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      cursor: crosshair;
+      border-radius: 50%;
+      padding: 0;
+      margin: 0;
+      /* Hover'da çok hafif highlight */
+      transition: background .15s;
+    }
+    .captcha-wrap .circle-btn:hover {
+      background: rgba(255,255,255,.06);
+    }
+    .captcha-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin: 1rem 0 .5rem;
+      overflow: hidden;
+    }
+    .captcha-bar__fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-lt));
+      border-radius: 3px;
+      transition: width .5s;
+    }
+    .captcha-hint {
+      font-size: .85rem;
+      color: var(--text-2);
+      margin-top: .5rem;
+    }
+    .captcha-error {
+      background: rgba(239,68,68,.1);
+      border: 1px solid rgba(239,68,68,.3);
+      border-radius: 8px;
+      color: #ef4444;
+      padding: .6rem 1rem;
+      font-size: .875rem;
+      margin-bottom: 1rem;
+    }
+    .captcha-expired-badge {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 700;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      letter-spacing: .03em;
+      margin-bottom: .5rem;
+    }
+    .block-info {
+      background: rgba(239,68,68,.08);
+      border: 1px solid rgba(239,68,68,.2);
+      border-radius: 12px;
+      padding: 1.5rem;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+<div class="captcha-card">
+
+  <h1 class="captcha-title">👤 İnsan mısınız?</h1>
+  <p class="captcha-sub">Devam etmek için aşağıdaki doğrulamayı tamamlayın.</p>
+
+  {# Flash hata mesajı #}
+  {% if flash_error %}
+    <div class="captcha-error">⚠️ {{ flash_error }}</div>
+  {% endif %}
+
+  {# IP blok ekranı #}
+  {% if blocked %}
+    <div class="block-info">
+      <div style="font-size:2rem;margin-bottom:.5rem">🔒</div>
+      <strong>Çok fazla yanlış deneme.</strong><br>
+      <span style="color:var(--text-2);font-size:.9rem">
+        Lütfen <strong>{{ (block_sec / 60)|round(0,'ceil') }} dakika</strong> bekleyip tekrar deneyin.
+      </span>
+    </div>
+
+  {# Normal challenge #}
+  {% else %}
+
+    {% if expired %}
+      <div style="margin-bottom:.75rem">
+        <span class="captcha-expired-badge">🕐 Captcha Süresi Doldu</span>
+      </div>
+    {% endif %}
+
+    {# Resim + şeffaf butonlar (JS olmadan çalışır) #}
+    <div class="captcha-wrap" style="position:relative">
+
+      {# CAPTCHA resmi — challenge session'dan gelir #}
+      <img src="/captcha/image?v={{ "now"|date("U") }}"
+           alt="CAPTCHA: Kırık daireyi seçin"
+           style="width:600px;height:380px;max-width:100%">
+
+      {# ── Her daire için ayrı POST formu + şeffaf circular button ── #}
+      {% for i, circle in circles %}
+        <form method="post" action="/captcha/verify"
+              style="position:absolute;
+                     left:{{ (circle.x - circle.r) }}px;
+                     top:{{ (circle.y - circle.r) }}px;
+                     width:0;height:0;margin:0;padding:0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="choice"     value="{{ i }}">
+          <input type="hidden" name="next"       value="{{ next }}">
+          <button type="submit"
+                  class="circle-btn"
+                  title="Bu daireyi seç"
+                  style="width:{{ circle.r * 2 }}px;height:{{ circle.r * 2 }}px">
+          </button>
+        </form>
+      {% endfor %}
+
+    </div>{# /.captcha-wrap #}
+
+    {# İlerleme çubuğu (salt dekoratif — CSS animation, JS yok) #}
+    <div class="captcha-bar">
+      <div class="captcha-bar__fill" style="width:100%"></div>
+    </div>
+
+    <p class="captcha-hint">Kırık daireye tıklayın — kesilmiş olan.</p>
+
+  {% endif %}
+
+</div>
+
+</body>
+</html>

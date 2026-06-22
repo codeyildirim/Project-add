@@ -1,0 +1,83 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Ürün Yönetimi — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'products' %}
+{% block topbar_title %}Ürünler{% endblock %}
+{% block content %}
+  {# Admin Nav #}
+
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1>📦 Ürün Yönetimi</h1>
+      <p>{{ products|length }} ürün kayıtlı.</p>
+    </div>
+    <a href="/manage/products/create" class="btn btn--primary">+ Yeni Ürün</a>
+  </div>
+
+  {% if products is empty %}
+    <p class="text-muted">Henüz ürün yok. İlk ürünü oluşturmak için "Yeni Ürün" butonuna tıklayın.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ad</th>
+            <th>Slug</th>
+            <th>Paket</th>
+            <th>Min Fiyat</th>
+            <th>Satış</th>
+            <th>Gelir</th>
+            <th>Durum</th>
+            <th>Oluşturma</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr style="{{ not p.is_active ? 'opacity:.5' : '' }}">
+            <td class="mono" style="font-size:.8rem;color:var(--text-2)">#{{ p.id }}</td>
+            <td style="font-weight:600">{{ p.name }}</td>
+            <td class="mono" style="font-size:.8rem;color:var(--text-2)">{{ p.slug }}</td>
+            <td>
+              <span class="badge" style="background:rgba(124,58,237,.1);color:var(--accent-lt)">
+                {{ p.package_count }} paket
+              </span>
+            </td>
+            <td>{{ p.min_price ? '$' ~ p.min_price|number_format(2) : '—' }}</td>
+            <td class="text-muted text-sm">{{ p.total_sold ?? 0 }} adet</td>
+            <td class="text-muted text-sm">${{ (p.total_revenue ?? 0)|number_format(2) }}</td>
+            <td>
+              {% if p.is_active %}
+                <span class="badge" style="background:rgba(16,185,129,.1);color:var(--success)">✓ Aktif</span>
+              {% else %}
+                <span class="badge" style="background:rgba(239,68,68,.1);color:#ef4444">✗ Pasif</span>
+              {% endif %}
+            </td>
+            <td style="font-size:.82rem;color:var(--text-2)">{{ p.created_at|slice(0,10) }}</td>
+            <td>
+              <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                <a href="/manage/products/{{ p.id }}/edit" class="btn btn--ghost btn--sm">Düzenle</a>
+                <form action="/manage/products/{{ p.id }}/toggle" method="post" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--sm {{ p.is_active ? 'btn--danger' : 'btn--success' }}">
+                    {{ p.is_active ? 'Pasif Yap' : 'Aktif Yap' }}
+                  </button>
+                </form>
+                <form action="/manage/products/{{ p.id }}/delete" method="post" style="display:inline"
+                      onsubmit="return confirm('\"{{ p.name }}\" ürününü kalıcı olarak silmek istediğinize emin misiniz? Tüm görseller ve paketler de silinecek.')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--sm btn--danger" style="background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)">
+                    🗑 Sil
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+{% endblock %}

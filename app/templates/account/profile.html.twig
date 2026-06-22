@@ -1,0 +1,66 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Profilim — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box" style="max-width:440px">
+
+    {# ── Avatar + İsim ── #}
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.75rem;margin-bottom:2rem">
+      <div style="width:72px;height:72px;border-radius:50%;background:var(--nav-accent);
+                  display:flex;align-items:center;justify-content:center;
+                  font-size:2rem;font-weight:700;color:#fff;
+                  box-shadow:0 0 0 4px rgba(0,136,255,.2)">
+        {{ auth_user.username|slice(0,1)|upper }}
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.25rem;font-weight:700;color:var(--text)">{{ auth_user.username }}</div>
+        <div style="font-size:.8rem;color:var(--text-2);margin-top:.2rem;text-transform:uppercase;letter-spacing:.07em">
+          {{ auth_user.role == 'admin' ? 'Yönetici' : 'Üye' }}
+        </div>
+      </div>
+    </div>
+
+    {# ── Hesap Bilgileri ── #}
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+                border-radius:10px;padding:.75rem 1rem;margin-bottom:1.25rem">
+      <div style="display:flex;justify-content:space-between;padding:.45rem 0;
+                  border-bottom:1px solid rgba(255,255,255,.05);font-size:.875rem">
+        <span style="color:var(--text-2)">Kullanıcı Adı</span>
+        <span style="font-weight:600">{{ auth_user.username }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.45rem 0;
+                  border-bottom:1px solid rgba(255,255,255,.05);font-size:.875rem">
+        <span style="color:var(--text-2)">Üyelik Tipi</span>
+        <span style="font-weight:600">{{ auth_user.role == 'admin' ? 'Yönetici' : 'Standart Üye' }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.45rem 0;font-size:.875rem">
+        <span style="color:var(--text-2)">Kayıt Tarihi</span>
+        <span style="font-weight:600">{{ auth_user.created_at|date('d.m.Y') }}</span>
+      </div>
+    </div>
+
+    {# ── Hızlı Erişim Linkleri ── #}
+    <a href="/account/orders" class="btn btn--ghost btn--block" style="margin-bottom:.65rem;justify-content:flex-start;gap:.75rem">
+      <span>📦</span> Siparişlerim
+    </a>
+
+    <a href="/account/change-password" class="btn btn--ghost btn--block" style="margin-bottom:.65rem;justify-content:flex-start;gap:.75rem">
+      <span>🔑</span> Şifre Değiştir
+    </a>
+
+    <div class="auth-divider"></div>
+
+    {# ── Çıkış ── #}
+    <form action="/auth/logout" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn btn--block btn--lg"
+              style="background:rgba(255,68,68,.12);border:1px solid rgba(255,68,68,.25);
+                     color:#ff5050;justify-content:center;gap:.6rem">
+        ↩ Çıkış Yap
+      </button>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

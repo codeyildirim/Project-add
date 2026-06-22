@@ -1,0 +1,52 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}{{ category ? 'Kategori Düzenle' : 'Yeni Kategori' }} — {{ app_name }}{% endblock %}
+{% set active_nav = 'categories' %}
+{% block topbar_title %}{{ category ? 'Kategori Düzenle' : 'Yeni Kategori' }}{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>{{ category ? '✏️ Kategori Düzenle' : '➕ Yeni Kategori' }}</h1>
+  </div>
+
+  <form action="{{ action }}" method="post"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label class="form-label" for="cat-name">Kategori Adı *</label>
+      <input id="cat-name" type="text" name="name" class="form-control"
+             value="{{ category.name ?? '' }}" required placeholder="Dijital Ürünler">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+      <div class="form-group">
+        <label class="form-label" for="cat-slug">
+          Slug *
+          <span style="font-weight:400;font-size:.8rem;color:var(--text-2)">(sadece küçük harf/rakam/tire)</span>
+        </label>
+        <input id="cat-slug" type="text" name="slug" class="form-control"
+               value="{{ category.slug ?? '' }}" required
+               pattern="[a-z0-9-]+" placeholder="dijital-urunler">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cat-sort">Sıralama <span style="color:var(--text-3)">(küçük = önce)</span></label>
+        <input id="cat-sort" type="number" name="sort_order" class="form-control"
+               value="{{ category.sort_order ?? 0 }}" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="cat-desc">Açıklama <span style="color:var(--text-3)">(isteğe bağlı)</span></label>
+      <textarea id="cat-desc" name="description" class="form-control"
+                rows="3" placeholder="Kategori hakkında kısa açıklama...">{{ category.description ?? '' }}</textarea>
+    </div>
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button type="submit" class="btn btn--primary">
+        {{ category ? '💾 Güncelle' : '✓ Oluştur' }}
+      </button>
+      <a href="/manage/categories" class="btn btn--ghost">İptal</a>
+    </div>
+  </form>
+
+{% endblock %}

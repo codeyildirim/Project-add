@@ -1,0 +1,150 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Sipariş #{{ order.id }} — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'orders' %}
+{% block topbar_title %}Sipariş Detayı{% endblock %}
+{% block content %}
+
+  {# Back + title #}
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+    <a href="/manage/orders" class="btn btn--sm btn--ghost">← Siparişler</a>
+    <h1 style="font-size:1.4rem;font-weight:700;margin:0">Sipariş #{{ order.id }}</h1>
+    <span class="badge badge--{{ order.payment_status }}">{{ order.payment_status }}</span>
+    <span class="badge badge--{{ order.fulfillment_status ?? 'unfulfilled' }}">{{ order.fulfillment_status ?? 'unfulfilled' }}</span>
+  </div>
+
+  {# Flash #}
+  {% if flash_success %}
+    <div class="demo-banner" style="margin-bottom:1rem;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)">
+      <span class="demo-banner__icon">✅</span><span>{{ flash_success }}</span>
+    </div>
+  {% endif %}
+  {% if flash_error %}
+    <div class="demo-banner" style="margin-bottom:1rem;border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.08)">
+      <span class="demo-banner__icon">⚠️</span><span>{{ flash_error }}</span>
+    </div>
+  {% endif %}
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+
+    {# ── Order meta ── #}
+    <div class="checkout-panel">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">📝 Sipariş Bilgisi</h2>
+      <table style="width:100%;font-size:.875rem;border-collapse:collapse">
+        <tr><td class="text-muted" style="padding:.3rem 0;width:45%">Sipariş No</td><td style="padding:.3rem 0"><strong>#{{ order.id }}</strong></td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">Kullanıcı</td><td style="padding:.3rem 0">{{ order.username ?? '👤 Misafir' }}</td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">Tarih</td><td style="padding:.3rem 0">{{ order.created_at|date('d.m.Y H:i') }}</td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">Tutar</td><td style="padding:.3rem 0"><strong>${{ order.total_usd|number_format(2) }}</strong></td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">İndirim</td><td style="padding:.3rem 0">-${{ order.discount_usd|number_format(2) }}</td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">Kripto</td><td style="padding:.3rem 0 ">{{ order.amount_coin|number_format(8) }} {{ order.payment_currency }}</td></tr>
+        <tr><td class="text-muted" style="padding:.3rem 0">Ödeme Adresi</td><td style="padding:.3rem 0;font-family:monospace;font-size:.75rem;word-break:break-all">{{ order.payment_address }}</td></tr>
+        {% if order.paid_at %}<tr><td class="text-muted" style="padding:.3rem 0">Ödeme Tarihi</td><td style="padding:.3rem 0">{{ order.paid_at|date('d.m.Y H:i') }}</td></tr>{% endif %}
+        {% if order.shipped_at %}<tr><td class="text-muted" style="padding:.3rem 0">Gönderim Tarihi</td><td style="padding:.3rem 0">{{ order.shipped_at|date('d.m.Y H:i') }}</td></tr>{% endif %}
+        {% if order.delivered_at %}<tr><td class="text-muted" style="padding:.3rem 0">Teslim Tarihi</td><td style="padding:.3rem 0">{{ order.delivered_at|date('d.m.Y H:i') }}</td></tr>{% endif %}
+      </table>
+    </div>
+
+    {# ── Status Update ── #}
+    <div class="checkout-panel">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">🔄 Durum Güncelle</h2>
+      <form action="/manage/orders/{{ order.id }}/status" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="form-group">
+          <label class="form-label">Ödeme Durumu</label>
+          <select name="payment_status" class="form-control">
+            {% for s in ['pending','paid','expired','failed'] %}
+              <option value="{{ s }}" {{ order.payment_status == s ? 'selected' : '' }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Kargo / Fulfillment Durumu</label>
+          <select name="fulfillment_status" class="form-control">
+            {% for s in ['unfulfilled','processing','shipped','delivered'] %}
+              <option value="{{ s }}" {{ (order.fulfillment_status ?? 'unfulfilled') == s ? 'selected' : '' }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn--primary" style="width:100%">Durumu Kaydet</button>
+      </form>
+
+      {# Quick actions #}
+      <div style="display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap">
+        {% if order.payment_status == 'pending' %}
+          <form action="/manage/orders/{{ order.id }}/pay" method="post" style="flex:1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn--success btn--sm" style="width:100%">✓ Ödendi İşaretle</button>
+          </form>
+          <form action="/manage/orders/{{ order.id }}/cancel" method="post" style="flex:1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn--danger btn--sm" style="width:100%">✕ İptal Et</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ── Order Items ── #}
+  <div class="checkout-panel" style="margin-bottom:1.5rem">
+    <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">🛒 Sipariş Kalemleri</h2>
+    {% if items is empty %}
+      <p class="text-muted text-sm">Kalem bulunamadı.</p>
+    {% else %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ürün</th>
+              <th>Paket Miktarı</th>
+              <th>Adet</th>
+              <th>Birim Fiyat</th>
+              <th>Toplam</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set grand = 0 %}
+            {% for item in items %}
+              {% set line_total = item.qty * item.unit_price_usd %}
+              {% set grand = grand + line_total %}
+              <tr>
+                <td><strong>{{ item.product_name }}</strong></td>
+                <td class="text-muted">{{ item.package_quantity }} adet paket</td>
+                <td>{{ item.qty }}</td>
+                <td>${{ item.unit_price_usd|number_format(2) }}</td>
+                <td><strong>${{ line_total|number_format(2) }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr style="border-top:2px solid var(--border)">
+              <td colspan="4" style="padding:.5rem;text-align:right;font-weight:600">Toplam</td>
+              <td style="padding:.5rem;font-weight:700">${{ order.total_usd|number_format(2) }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+  {# ── Customer Data (PGP encrypted) ── #}
+  <div class="checkout-panel" style="margin-bottom:1.5rem">
+    <h2 style="font-size:1rem;font-weight:700;margin:0 0 .75rem">🔐 Müşteri Verisi (Şifreli)</h2>
+    <pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:.75rem;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto;color:var(--text-2)">{{ order.encrypted_customer_data }}</pre>
+    <p class="text-muted text-sm" style="margin:.5rem 0 0">PGP özel anahtarınızla yerel olarak çözümleyebilirsiniz.</p>
+  </div>
+
+  {# ── Admin Note ── #}
+  <div class="checkout-panel">
+    <h2 style="font-size:1rem;font-weight:700;margin:0 0 .75rem">📌 Admin Notu</h2>
+    <form action="/manage/orders/{{ order.id }}/note" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <textarea name="admin_note" class="form-control" rows="4"
+                placeholder="İç not (müşteriye gösterilmez)...">{{ order.admin_note ?? '' }}</textarea>
+      <button type="submit" class="btn btn--primary btn--sm" style="margin-top:.5rem">Notu Kaydet</button>
+    </form>
+  </div>
+
+{% endblock %}

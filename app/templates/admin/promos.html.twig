@@ -1,0 +1,134 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Promosyon Kodları — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'promos' %}
+{% block topbar_title %}Promolar{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>🎟️ Promosyon Kodları</h1>
+    <p>{{ promos|length }} kod tanımlı.</p>
+  </div>
+
+  {# ─── Yeni Kod Oluştur ─── #}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:2rem">
+    <h2 style="font-size:1rem;font-weight:600;margin:0 0 1rem">+ Yeni Promosyon Kodu</h2>
+    <form action="/manage/promos/create" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;align-items:end">
+
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Kod *</label>
+          <input type="text" name="code" class="form-control" placeholder="SAVE10" required
+                 pattern="[A-Za-z0-9_\-]{2,50}" style="text-transform:uppercase">
+        </div>
+
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Tip *</label>
+          <select name="type" class="form-control" id="promo-type">
+            <option value="percentage">Yüzde (%)</option>
+            <option value="fixed">Sabit ($)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Değer * <span style="font-size:.75rem;color:var(--text-3)">(% için: 10 → %10 indirim · $ için: 5 → $5 indirim)</span></label>
+          <input type="number" name="value" class="form-control"
+                 min="0.01" step="0.01" placeholder="10" required>
+        </div>
+
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Min. Sepet ($)</label>
+          <input type="number" name="min_order_usd" class="form-control"
+                 min="0" step="0.01" placeholder="0.00" value="0">
+        </div>
+
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Max Kullanım</label>
+          <input type="number" name="max_uses" class="form-control"
+                 min="1" placeholder="100" value="100">
+        </div>
+
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Son Kullanma Tarihi</label>
+          <input type="datetime-local" name="expires_at" class="form-control">
+        </div>
+
+        <div style="padding-top:.25rem">
+          <button type="submit" class="btn btn--primary" style="width:100%">Oluştur</button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+
+  {# ─── Kod Listesi ─── #}
+  {% if promos is empty %}
+    <p class="text-muted">Henüz promosyon kodu yok.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kod</th>
+            <th>Tip</th>
+            <th>Değer</th>
+            <th>Min Sepet</th>
+            <th>Kullanım</th>
+            <th>Son Tarih</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for promo in promos %}
+          <tr style="{{ not promo.is_active ? 'opacity:.5' : '' }}">
+            <td class="mono" style="font-weight:700;letter-spacing:.05em">{{ promo.code }}</td>
+            <td>
+              {% if promo.type == 'percentage' %}
+                <span class="badge" style="background:rgba(124,58,237,.1);color:var(--accent-lt)">% Yüzde</span>
+              {% else %}
+                <span class="badge" style="background:rgba(245,158,11,.1);color:var(--warning)">$ Sabit</span>
+              {% endif %}
+            </td>
+            <td style="font-weight:600">
+              {{ promo.type == 'percentage' ? '%' ~ promo.value|number_format(2) : '$' ~ promo.value|number_format(2) }}
+            </td>
+            <td>${{ promo.min_order_usd|number_format(2) }}</td>
+            <td>
+              <span class="badge" style="background:rgba(16,185,129,.1);color:var(--success)">
+                {{ promo.used_count }} / {{ promo.max_uses }}
+              </span>
+            </td>
+            <td style="font-size:.82rem;color:var(--text-2)">
+              {{ promo.expires_at ? promo.expires_at|slice(0,16) : '∞' }}
+            </td>
+            <td>
+              {% if promo.is_active %}
+                <span class="badge" style="background:rgba(16,185,129,.1);color:var(--success)">Aktif</span>
+              {% else %}
+                <span class="badge" style="background:rgba(239,68,68,.1);color:#ef4444">Pasif</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:.4rem">
+                <form action="/manage/promos/{{ promo.id }}/toggle" method="post" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--ghost btn--sm">
+                    {{ promo.is_active ? 'Devre Dışı' : 'Aktif Et' }}
+                  </button>
+                </form>
+                <form action="/manage/promos/{{ promo.id }}/delete" method="post" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--danger btn--sm">Sil</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}🔑 Kurtarma Anahtarı — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-page" style="align-items:flex-start;padding-top:3rem">
+  <div style="max-width:560px;width:100%">
+
+    <div class="alert alert--warning" style="font-size:.9rem">
+      ⚠️ <strong>Bu anahtar yalnızca bir kez gösterilmektedir.</strong>
+      Sayfayı yenilediğinizde bir daha göremezsiniz.
+    </div>
+
+    <div class="checkout-panel">
+      <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:.5rem">🔑 Kurtarma Anahtarınız</h1>
+      <p class="text-muted text-sm" style="margin-bottom:1.5rem">
+        Şifrenizi unutursanız bu anahtarla hesabınıza erişebilirsiniz.
+        Kimseyle paylaşmayın, güvenli bir yere yazın.
+      </p>
+
+      <div class="recovery-key">{{ recovery_key }}</div>
+
+      <div class="alert alert--info" style="font-size:.82rem;margin-top:1rem">
+        📋 Bu anahtarı şifre yöneticinize, şifreli bir nota uygulamasına
+        veya kağıda yazarak güvenli bir yere kaydedin.
+      </div>
+
+      <form action="/" method="get">
+        <label class="checkbox-wrap" style="margin:1.5rem 0">
+          <input type="checkbox" required id="confirm-saved">
+          <span>Anahtarımı güvenli bir yere kaydettim. Kaybedersem hesabıma erişemeyeceğimi anlıyorum.</span>
+        </label>
+        <button type="submit" class="btn btn--primary btn--block btn--lg">
+          Anladım, Mağazaya Git →
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{% if q %}Arama: {{ q }} — {% elseif active_cat %}Kategori — {% endif %}Ürünler — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container products-page">
+
+  {# ─── Başlık — sayı mobilede CSS ile gizlenir ── #}
+  <div class="products-page__header">
+    <h1>🛍️ Ürünler</h1>
+    <p class="products-page__count">
+      {% if q %}"<strong>{{ q }}</strong>" için {{ products|length }} sonuç.
+      {% elseif active_cat > 0 %}Kategori filtreli {{ products|length }} ürün.
+      {% else %}{{ products|length }} ürün mevcut.{% endif %}
+    </p>
+  </div>
+
+  <div class="products-layout">
+
+    {# ─── Sidebar (masaüstü) ── #}
+    <aside class="products-sidebar">
+      <form action="/products" method="get" style="margin-bottom:1.5rem">
+        <label class="form-label" for="search-q">Ürün Ara</label>
+        <div style="display:flex;gap:.5rem">
+          <input id="search-q" type="text" name="q" class="form-control"
+                 value="{{ q }}" placeholder="Ara...">
+          {% if active_cat > 0 %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
+          <button type="submit" class="btn btn--primary" style="white-space:nowrap">🔍</button>
+        </div>
+      </form>
+
+      {% if categories is not empty %}
+        <div class="products-sidebar__cats">
+          <div class="products-sidebar__cats-head">KATEGORİLER</div>
+          <nav>
+            <a href="/products{% if q %}?q={{ q }}{% endif %}"
+               class="products-sidebar__cat-link {{ active_cat == 0 ? 'active' : '' }}">Tümü</a>
+            {% for cat in categories %}
+              <a href="/products?cat={{ cat.id }}{% if q %}&q={{ q }}{% endif %}"
+                 class="products-sidebar__cat-link {{ active_cat == cat.id ? 'active' : '' }}">{{ cat.name }}</a>
+            {% endfor %}
+          </nav>
+        </div>
+      {% endif %}
+
+      {% if q or active_cat > 0 %}
+        <a href="/products" class="btn btn--ghost btn--sm" style="margin-top:.75rem;width:100%;text-align:center">✕ Filtreyi Temizle</a>
+      {% endif %}
+    </aside>
+
+    {# ─── Ana içerik ── #}
+    <div class="products-main">
+
+      {# Mobil: yatay kategori chip'leri #}
+      {% if categories is not empty %}
+        <div class="products-cats-chips">
+          <a href="/products{% if q %}?q={{ q }}{% endif %}"
+             class="cat-chip {{ active_cat == 0 ? 'cat-chip--active' : '' }}">Tümü</a>
+          {% for cat in categories %}
+            <a href="/products?cat={{ cat.id }}{% if q %}&q={{ q }}{% endif %}"
+               class="cat-chip {{ active_cat == cat.id ? 'cat-chip--active' : '' }}">{{ cat.name }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if products is empty %}
+        <div class="text-center text-muted" style="padding:5rem 0">
+          <p style="font-size:3rem;margin-bottom:1rem">📦</p>
+          <p>Eşleşen ürün bulunamadı.</p>
+          <a href="/products" class="btn btn--ghost" style="margin-top:1rem">Tüm Ürünleri Gör</a>
+        </div>
+      {% else %}
+        <div class="products-grid">
+          {% for product in products %}
+            <a href="/products/{{ product.slug }}" class="product-card">
+              <div class="product-card__img">
+                {% if product.cover_image %}
+                  <img src="/uploads/products/{{ product.cover_image }}" alt="{{ product.name }}">
+                {% else %}
+                  <span class="product-card__img-placeholder">🔷</span>
+                {% endif %}
+              </div>
+              <div class="product-card__body">
+                {% if product.category_name %}<span class="product-card__tag">{{ product.category_name }}</span>{% endif %}
+                <h2 class="product-card__title">{{ product.name }}</h2>
+                <p class="product-card__desc">{{ product.description|slice(0,90) }}{% if product.description|length > 90 %}…{% endif %}</p>
+                <div class="product-card__price">
+                  {% if product.min_price %}
+                    <strong>${{ product.min_price|number_format(2) }}</strong>
+                    <span class="product-card__price-sub">'den başlayan</span>
+                  {% else %}
+                    <span class="product-card__price-na">Fiyat belirtilmemiş</span>
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

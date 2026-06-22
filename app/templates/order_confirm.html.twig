@@ -1,0 +1,108 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}Sipariş Onayı — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="order-confirm">
+
+    <div class="checkout-panel text-center" style="margin-bottom:1.5rem">
+      <div style="font-size:3rem;margin-bottom:1rem">✅</div>
+      <h1 style="font-size:1.5rem;font-weight:700;margin-bottom:.5rem">Sipariş Oluşturuldu!</h1>
+      <p class="text-muted">
+        {% if order.delivery_type == 'courier' %}
+          Kurye siparişiniz alındı. Aşağıdan ödeme bilgilerine ulaşabilirsiniz.
+        {% else %}
+          Aşağıdaki adrese <strong>{{ order.payment_currency }}</strong> göndererek ödemeyi tamamlayın.
+        {% endif %}
+      </p>
+    </div>
+
+    {# ── Kurye → Simplex Yönlendirme ── #}
+    {% if order.delivery_type == 'courier' %}
+    <div class="simplex-redirect-card" style="margin-bottom:1.5rem">
+      <div class="simplex-redirect-card__header">
+        <span style="font-size:2rem">💬</span>
+        <div>
+          <strong>Simplex Müşteri Destek</strong>
+          <p>Kurye siparişleriniz Simplex üzerinden koordine edilir.</p>
+        </div>
+      </div>
+      <div class="simplex-redirect-card__body">
+        <p>{{ site_settings.simplex_info }}</p>
+      </div>
+      {% if site_settings.simplex_username %}
+      <div style="display:flex;gap:1rem;margin-top:1rem;flex-wrap:wrap">
+        <a href="https://t.me/{{ site_settings.simplex_username }}" target="_blank" class="btn btn--simplex" style="flex:1;text-align:center">
+          💬 Simplex'e Git — Ödeme Öncesi İletişim
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {# ── Ödeme Detayları ── #}
+    <div class="checkout-panel" style="margin-bottom:1.5rem">
+      <h2 class="section-title">Ödeme Detayları</h2>
+
+      <div style="margin-bottom:1.5rem">
+        <div class="form-label">Ödenecek Tutar</div>
+        <div class="order-amount">
+          {{ order.amount_coin|number_format(8) }}
+          <small>{{ order.payment_currency }}</small>
+        </div>
+        <div class="text-muted text-sm mt-1">
+          ≈ ${{ order.total_usd|number_format(2) }} USD
+          · 1 {{ order.payment_currency }} = ${{ order.rate_at_purchase|number_format(2) }}
+        </div>
+      </div>
+
+      <div class="form-label">Ödeme Adresi</div>
+      <div class="order-address">{{ order.payment_address }}</div>
+
+      <div class="alert alert--info" style="margin-top:1rem;font-size:.85rem">
+        Bu adresi saklayın. Ödeme durumunu takip etmek için sipariş sayfasını kullanın.
+      </div>
+    </div>
+
+    {# ── Sipariş İçeriği ── #}
+    <div class="checkout-panel" style="margin-bottom:1.5rem">
+      <h2 class="section-title">Sipariş İçeriği</h2>
+      {% for item in items %}
+        <div class="cart-summary-row">
+          <span>{{ item.product_name }} ({{ item.package_quantity }}×pkg)</span>
+          <span>${{ (item.unit_price_usd * item.qty)|number_format(2) }}</span>
+        </div>
+      {% endfor %}
+      <div class="cart-summary-row cart-summary-row--total">
+        <span>Toplam</span><span>${{ order.total_usd|number_format(2) }}</span>
+      </div>
+    </div>
+
+    {# ── Kurye → Ödeme Sonrası Simplex ── #}
+    {% if order.delivery_type == 'courier' and site_settings.simplex_username %}
+    <div class="simplex-redirect-card simplex-redirect-card--after" style="margin-bottom:1.5rem">
+      <div class="simplex-redirect-card__header">
+        <span style="font-size:1.5rem">✅</span>
+        <div>
+          <strong>Ödeme Yaptıktan Sonra</strong>
+          <p>Ödeme işlemini tamamladıktan sonra da Simplex ile iletişime geçin.</p>
+        </div>
+      </div>
+      <a href="https://t.me/{{ site_settings.simplex_username }}" target="_blank" class="btn btn--simplex" style="margin-top:1rem;display:block;text-align:center">
+        💬 Simplex'e Git — Ödeme Sonrası Koordinasyon
+      </a>
+    </div>
+    {% endif %}
+
+    <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="/order/status/{{ order.session_order_token }}" class="btn btn--primary" style="flex:1">📡 Ödeme Durumunu Takip Et</a>
+      <a href="/" class="btn btn--ghost">← Ana Sayfa</a>
+    </div>
+
+    <p class="text-center text-muted text-sm mt-2">
+      Sipariş Numarası: <span class="mono">#{{ order.id }}</span> ·
+      <a href="/order/status/{{ order.session_order_token }}">Durum sayfası</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

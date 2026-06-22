@@ -1,0 +1,137 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ product.name }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="product-detail">
+
+    {# ─── Sol: Medya + Açıklama ─── #}
+    <div>
+      {# Medya viewer — pure CSS :checked switcher #}
+      {% set media = images ?? [] %}
+      {% if media|length > 0 %}
+        <div class="media-switcher">
+          {# Radio inputs — must be direct children of .media-switcher #}
+          {% for m in media %}
+            <input type="radio" name="media-select" class="media-switcher__radio"
+                   id="media-{{ loop.index0 }}" {{ loop.first ? 'checked' : '' }}>
+          {% endfor %}
+
+          {# Main stage #}
+          <div class="media-switcher__stage">
+            {% for m in media %}
+              {% if m.media_type == 'video' %}
+                <video class="media-switcher__item media-switcher__item--video"
+                       src="/uploads/products/{{ m.filename }}"
+                       controls muted loop></video>
+              {% else %}
+                <img class="media-switcher__item"
+                     src="/uploads/products/{{ m.filename }}"
+                     alt="{{ product.name }}">
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          {# Thumbnail strip #}
+          {% if media|length > 1 %}
+          <div class="media-switcher__thumbs">
+            {% for m in media %}
+              <label class="media-switcher__thumb-label" for="media-{{ loop.index0 }}">
+                {% if m.media_type == 'video' %}
+                  <span class="media-switcher__thumb--video">▶ Video</span>
+                {% else %}
+                  <img class="media-switcher__thumb"
+                       src="/uploads/products/{{ m.filename }}" alt="Önizleme">
+                {% endif %}
+              </label>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="product-img"><span class="icon">🔷</span></div>
+      {% endif %}
+
+      <h1 class="product-title" style="margin-top:1.5rem">{{ product.name }}</h1>
+      <p class="product-desc">{{ product.description }}</p>
+
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+        <span class="badge badge--paid">✓ Güvenli</span>
+        <span class="badge badge--paid">✓ PGP Şifreli</span>
+        <span class="badge badge--paid">✓ Anonim</span>
+      </div>
+    </div>
+
+    {# ─── Sağ: Paket Seç ─── #}
+    <div>
+      <form action="/cart/add" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="qty" value="1">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+
+        <div class="checkout-panel">
+          <h2 class="section-title">Paket Seç</h2>
+
+          <div class="radio-cards">
+            {% for pkg in packages %}
+              <label class="radio-card">
+                <input type="radio" name="package_id" value="{{ pkg.id }}"
+                       {% if loop.first %}checked{% endif %} required>
+                <div class="radio-card__inner">
+                  <div>
+                    <div class="radio-card__label">
+                      {{ pkg.quantity }}{% if pkg.quantity == 1 %} Adet{% else %} Adet Paket{% endif %}
+                    </div>
+                    <div class="radio-card__qty">
+                      Birim başına ${{ (pkg.price_usd / pkg.quantity)|number_format(2) }}
+                    </div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="radio-card__price">${{ pkg.price_usd|number_format(2) }}</div>
+                    {% if not loop.first %}
+                      {% set base = packages[0].price_usd * pkg.quantity / packages[0].quantity %}
+                      {% if base > pkg.price_usd %}
+                        <div class="radio-card__save">
+                          %{{ ((base - pkg.price_usd) / base * 100)|round }} Tasarruf
+                        </div>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </div>
+              </label>
+            {% endfor %}
+          </div>
+
+          {# ─── Teslimat Yöntemi ─── #}
+          {% if delivery_options is defined and delivery_options|length > 0 %}
+          <div style="margin-top:1.5rem">
+            <h3 class="section-title" style="font-size:.95rem;margin-bottom:.75rem">Teslimat Yöntemi</h3>
+            <div class="radio-cards">
+              {% for option in delivery_options %}
+                <label class="radio-card">
+                  <input type="radio" name="delivery" value="{{ option }}"
+                         {% if loop.first %}{% endif %} required>
+                  <div class="radio-card__inner">
+                    <div>
+                      <div class="radio-card__label">{{ option }}</div>
+                    </div>
+                  </div>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <div style="margin-top:1.5rem">
+            <button type="submit" class="btn btn--primary btn--block btn--lg">
+              Sepete Ekle
+            </button>
+            <a href="/" class="btn btn--ghost btn--block mt-1">← Alışverişe Devam Et</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

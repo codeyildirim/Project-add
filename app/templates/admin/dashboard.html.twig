@@ -1,0 +1,127 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Yönetici Paneli — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'dashboard' %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block content %}
+
+  <div class="page-header">
+    <h1>⚙️ Yönetici Paneli</h1>
+    <p>Anlık istatistikler ve son siparişler.</p>
+  </div>
+
+  {# ── Stats row ─────────────────────────────────────────────────────────── #}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem">
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--accent-lt)">{{ today.count }}</div>
+      <div class="text-muted text-sm">Bugünkü Sipariş</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--accent)">${{ today.revenue|number_format(2) }}</div>
+      <div class="text-muted text-sm">Bugünkü Gelir</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--warning)">{{ pending }}</div>
+      <div class="text-muted text-sm">Bekleyen Ödeme</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--success)">{{ paid }}</div>
+      <div class="text-muted text-sm">Tamamlanan</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--text)">${{ total_revenue }}</div>
+      <div class="text-muted text-sm">Toplam Gelir</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--text-2)">{{ total_users }}</div>
+      <div class="text-muted text-sm">Kullanıcı</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--accent-lt)">{{ this_month.count }}</div>
+      <div class="text-muted text-sm">Bu Ay Sipariş</div>
+    </div>
+    <div class="checkout-panel text-center">
+      <div style="font-size:1.8rem;font-weight:700;color:var(--accent)">${{ this_month.revenue|number_format(2) }}</div>
+      <div class="text-muted text-sm">Bu Ay Gelir</div>
+    </div>
+  </div>
+
+  {# ── Two column layout ─────────────────────────────────────────────────── #}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem">
+
+    {# Daily trend — pure SVG bar chart, no JS #}
+    <div class="checkout-panel">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">📈 Son 7 Günlük Sipariş</h2>
+      {% if daily_stats is empty %}
+        <p class="text-muted text-sm">Henüz veri yok.</p>
+      {% else %}
+        {% set max_count = 1 %}
+        {% for d in daily_stats %}{% if d.order_count > max_count %}{% set max_count = d.order_count %}{% endif %}{% endfor %}
+        <div style="display:flex;align-items:flex-end;gap:6px;height:80px">
+          {% for d in daily_stats|reverse %}
+            {% set bar_h = (d.order_count / max_count * 72)|round %}
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+              <span style="font-size:.65rem;color:var(--text-2)">{{ d.order_count }}</span>
+              <div style="width:100%;height:{{ bar_h }}px;background:var(--accent);border-radius:4px 4px 0 0;min-height:4px"></div>
+              <span style="font-size:.6rem;color:var(--text-2)">{{ d.day|slice(5) }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {# Top products #}
+    <div class="checkout-panel">
+      <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">🏆 En Çok Satan Ürünler</h2>
+      {% if top_products is empty %}
+        <p class="text-muted text-sm">Henüz satış verisi yok.</p>
+      {% else %}
+        <table style="width:100%;font-size:.82rem;border-collapse:collapse">
+          {% for p in top_products %}
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:.4rem 0">{{ loop.index }}. {{ p.product_name }}</td>
+            <td style="padding:.4rem 0;text-align:right;color:var(--text-2)">{{ p.total_qty }} adet</td>
+            <td style="padding:.4rem 0;text-align:right;font-weight:600">${{ p.total_revenue|number_format(2) }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Recent Orders ─────────────────────────────────────────────────────── #}
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+    <h2 style="font-size:1rem;font-weight:700;margin:0">🕐 Son Siparişler</h2>
+    <a href="/manage/orders" class="btn btn--sm btn--ghost">Tüm Siparişler →</a>
+  </div>
+
+  {% if recent_orders is empty %}
+    <p class="text-muted">Henüz sipariş yok.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Kullanıcı</th><th>Tutar</th><th>Kripto</th>
+            <th>Ödeme</th><th>Kargo</th><th>Tarih</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td class="mono">{{ order.id }}</td>
+            <td>{{ order.username ?? '👤 Misafir' }}</td>
+            <td>${{ order.total_usd|number_format(2) }}</td>
+            <td class="text-muted text-sm">{{ order.amount_coin|number_format(6) }} {{ order.payment_currency }}</td>
+            <td><span class="badge badge--{{ order.payment_status }}">{{ order.payment_status }}</span></td>
+            <td><span class="badge badge--{{ order.fulfillment_status ?? 'unfulfilled' }}">{{ order.fulfillment_status ?? 'unfulfilled' }}</span></td>
+            <td class="text-muted text-sm">{{ order.created_at|date('d.m.Y H:i') }}</td>
+            <td><a href="/manage/orders/{{ order.id }}" class="btn btn--sm btn--ghost">Detay</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+{% endblock %}

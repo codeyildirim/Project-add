@@ -1,0 +1,117 @@
+{% extends 'layouts/admin.html.twig' %}
+{% block title %}Footer Linkleri — {{ app_name }}{% endblock %}
+
+{% set active_nav = 'footer_links' %}
+{% block topbar_title %}Footer Linkleri{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+  <div>
+    <h1 style="font-size:1.5rem;font-weight:700;margin:0 0 .2rem">Footer Linkleri</h1>
+    <p class="text-muted text-sm" style="margin:0">Footer'da görünecek iletişim ve sosyal medya linklerini yönetin.</p>
+  </div>
+</div>
+
+{# Flash #}
+{% if flash_success %}
+  <div class="demo-banner" style="margin-bottom:1rem;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)">
+    <span>✅</span><span>{{ flash_success }}</span>
+  </div>
+{% endif %}
+{% if flash_error %}
+  <div class="demo-banner" style="margin-bottom:1rem;border-color:rgba(255,68,68,.3);background:rgba(255,68,68,.08)">
+    <span>⚠️</span><span>{{ flash_error }}</span>
+  </div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:1fr 420px;gap:1.5rem;align-items:start">
+
+  {# ── Mevcut Linkler ── #}
+  <div class="checkout-panel">
+    <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">Mevcut Linkler ({{ links|length }})</h2>
+    {% if links is empty %}
+      <p class="text-muted text-sm">Henüz link eklenmemiş.</p>
+    {% else %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>İkon</th>
+              <th>Etiket</th>
+              <th>URL</th>
+              <th>Sıra</th>
+              <th>Durum</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for link in links %}
+            <tr>
+              <td style="font-size:1.2rem;text-align:center">{{ link.icon ?: '—' }}</td>
+              <td style="font-weight:600">{{ link.label }}</td>
+              <td class="text-muted text-sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                {{ link.url ?: '—' }}
+              </td>
+              <td class="text-muted text-sm">{{ link.sort_order }}</td>
+              <td>
+                <form action="/manage/footer-links/{{ link.id }}/toggle" method="post" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn--sm {{ link.is_active ? 'btn--primary' : 'btn--ghost' }}">
+                    {{ link.is_active ? 'Aktif' : 'Pasif' }}
+                  </button>
+                </form>
+              </td>
+              <td>
+                <div style="display:flex;gap:.4rem">
+                  <a href="/manage/footer-links/{{ link.id }}/edit" class="btn btn--sm btn--ghost">Düzenle</a>
+                  <form action="/manage/footer-links/{{ link.id }}/delete" method="post" style="display:inline"
+                        onsubmit="return confirm('Bu linki silmek istiyor musunuz?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn--sm btn--danger">Sil</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+  {# ── Yeni Link Ekle ── #}
+  <div class="checkout-panel">
+    <h2 style="font-size:1rem;font-weight:700;margin:0 0 1rem">Yeni Link Ekle</h2>
+    <form action="/manage/footer-links/create" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label class="form-label">İkon (Emoji) *</label>
+        <input type="text" name="icon" class="form-input" placeholder="💬" maxlength="10" required>
+        <p class="form-hint">Emoji veya kısa metin, örn: 💬 📡 ✉️</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Etiket *</label>
+        <input type="text" name="label" class="form-input" placeholder="Simplex Destek" maxlength="120" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">URL</label>
+        <input type="url" name="url" class="form-input" placeholder="https://t.me/kullanici">
+        <p class="form-hint">Boş bırakılabilir (sadece metin gösterilir)</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Sıra</label>
+        <input type="number" name="sort_order" class="form-input" value="0" min="0" max="99">
+        <p class="form-hint">Küçük sayı önce görünür</p>
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--block">+ Link Ekle</button>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}

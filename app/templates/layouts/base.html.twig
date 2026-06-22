@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% if meta_refresh is defined %}<meta http-equiv="refresh" content="{{ meta_refresh }}">{% endif %}
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Güvenli, gizlilik odaklı alışveriş platformu.{% endblock %}">
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+  {# ── Dynamic Background (No-JS: PHP + CSS media query) ── #}
+  {% set _bg_d = site_settings.bg_desktop is defined ? site_settings.bg_desktop : '' %}
+  {% set _bg_m = site_settings.bg_mobile is defined ? site_settings.bg_mobile : '' %}
+  {% set _bg_d_clean = _bg_d ? _bg_d|split('?')|first : '' %}
+  {% set _bg_m_clean = _bg_m ? _bg_m|split('?')|first : '' %}
+  {% set _bg_d_video = _bg_d_clean ends with '.mp4' or _bg_d_clean ends with '.webm' %}
+  {% set _bg_m_video = _bg_m_clean ends with '.mp4' or _bg_m_clean ends with '.webm' %}
+
+  {# Image backgrounds via CSS #}
+  {% if (_bg_m and not _bg_m_video) or (_bg_d and not _bg_d_video) %}
+  <style>
+    body {
+      {% if _bg_m and not _bg_m_video %}
+      background-image: url('{{ _bg_m }}');
+      {% elseif _bg_d and not _bg_d_video %}
+      background-image: url('{{ _bg_d }}');
+      {% endif %}
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: scroll;
+    }
+    {% if _bg_d and not _bg_d_video %}
+    @media (min-width: 1024px) {
+      body {
+        background-image: url('{{ _bg_d }}');
+        background-attachment: fixed;
+      }
+    }
+    {% endif %}
+  </style>
+  {% endif %}
+
+  {# Video backgrounds via HTML5 video element #}
+  {% if _bg_d_video or _bg_m_video %}
+  <style>
+    .bg-video { position:fixed;inset:0;z-index:-1;overflow:hidden; }
+    .bg-video video { width:100%;height:100%;object-fit:cover; }
+    .bg-video--desktop { display:none; }
+    .bg-video--mobile  { display:block; }
+    @media (min-width: 1024px) {
+      .bg-video--desktop { display:block; }
+      .bg-video--mobile  { display:none; }
+    }
+  </style>
+  {% endif %}
+
+  {# ── PWA ── #}
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="{{ site_settings.pwa_theme_color|default('#0088FF') }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="{{ app_name }}">
+  {% if site_settings.pwa_icon_path is defined and site_settings.pwa_icon_path %}
+    <link rel="apple-touch-icon" href="{{ site_settings.pwa_icon_path }}">
+  {% endif %}
+  {% set _has_splash = site_settings.pwa_splash_path is defined and site_settings.pwa_splash_path %}
+  {% if _has_splash %}
+    {# iOS splash screen — device-specific media queries #}
+    {# iPhone SE / 8 (750×1334 @2x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)">
+    {# iPhone 8 Plus (1242×2208 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_750x1334.png" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone X / XS / 11 Pro (1125×2436 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1125x2436.png" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone XR / 11 (828×1792 @2x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_828x1792.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)">
+    {# iPhone XS Max / 11 Pro Max (1242×2688 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1284x2778.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone 12 mini / 13 mini (1080×2340 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1125x2436.png" media="(device-width:360px) and (device-height:780px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone 12 / 13 / 14 (1170×2532 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone 12 Pro Max / 13 Pro Max / 14 Plus (1284×2778 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1284x2778.png" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone 14 Pro / 15 / 15 Pro (1179×2556 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1170x2532.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone 14 Pro Max / 15 Pro Max / 16 Pro Max (1290×2796 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)">
+    {# iPhone 14 Pro / 15 Pro / 16 Pro (1179×2556 @3x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)">
+    {# iPad Mini 8.3" (1488×2266 @2x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_2048x2732.png" media="(device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2)">
+    {# iPad Air 10.9" / iPad 10th (1640×2360 @2x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1640x2360.png" media="(device-width:820px) and (device-height:1180px) and (-webkit-device-pixel-ratio:2)">
+    {# iPad Pro 11" (1668×2388 @2x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_1668x2388.png" media="(device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2)">
+    {# iPad Pro 12.9" (2048×2732 @2x) #}
+    <link rel="apple-touch-startup-image" href="/assets/img/splash_2048x2732.png" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2)">
+  {% endif %}
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  {% if site_settings.vapid_public_key is defined and site_settings.vapid_public_key %}
+    <meta name="vapid-public-key" content="{{ site_settings.vapid_public_key }}">
+  {% endif %}
+
+</head>
+<body>
+
+{# ── Video Background Elements (if applicable) ── #}
+{% if _bg_d_video or _bg_m_video %}
+  {% if _bg_d_video and _bg_d %}
+    <div class="bg-video bg-video--desktop" aria-hidden="true">
+      <video src="{{ _bg_d }}" autoplay muted playsinline></video>
+    </div>
+  {% endif %}
+  {% if _bg_m_video and _bg_m %}
+    <div class="bg-video bg-video--mobile" aria-hidden="true">
+      <video src="{{ _bg_m }}" autoplay muted playsinline></video>
+    </div>
+  {% endif %}
+{% endif %}
+
+{# ══════════════════════════════════════════
+   NAVBAR
+   ══════════════════════════════════════════ #}
+<nav class="nav">
+  {# CSS-only hamburger toggle — hidden on desktop #}
+  <input type="checkbox" id="nav-hamburger" class="nav__hamburger-toggle">
+
+  <div class="nav__inner">
+    {# ── Sol: Marka ── #}
+    <a href="/" class="nav__brand">{{ app_name }}</a>
+
+    {# Hamburger butonu (sadece mobilede görünür) #}
+    <label for="nav-hamburger" class="nav__hamburger" aria-label="Menüyü Aç/Kapat">
+      <span></span><span></span><span></span>
+    </label>
+
+    {# ── Sağ: Linkler + Login ── #}
+    <div class="nav__right">
+
+      {# Dinamik menü öğeleri (dropdown YOK — düz link) #}
+      {% for item in nav_menu %}
+        <a href="{{ item.url }}"
+           target="{{ item.target }}"
+           class="nav__link{% if current_path == item.url %} nav__link--active{% endif %}">
+          {{ item.label }}
+        </a>
+      {% endfor %}
+
+      {# Sabit Hakkımızda linki #}
+      <a href="/about"
+         class="nav__link{% if current_path == '/about' %} nav__link--active{% endif %}">
+        Hakkımızda
+      </a>
+
+      {# Sepet #}
+      <a href="/cart"
+         class="nav__link nav__link--cart{% if current_path == '/cart' %} nav__link--active{% endif %}">
+        Sepet{% if cart_count is defined and cart_count > 0 %}<span class="nav__cart-badge">{{ cart_count }}</span>{% endif %}
+      </a>
+
+      {# Auth — sadece Login butonu #}
+      {% if auth_user %}
+        {% if auth_user.role == 'admin' %}
+          <a href="/manage" class="nav__link{% if current_path starts with '/manage' %} nav__link--active{% endif %}">Yönetici</a>
+        {% endif %}
+        <a href="/profil" class="nav-avatar{% if current_path == '/profil' %} nav-avatar--active{% endif %}">
+          <span class="nav-avatar__circle">{{ auth_user.username|slice(0,1)|upper }}</span>
+          <span class="nav-avatar__name">{{ auth_user.username }}</span>
+        </a>
+      {% else %}
+        <a href="/auth/login" class="nav__login-btn">Login</a>
+      {% endif %}
+
+    </div>
+  </div>
+</nav>
+
+{# ══════════════════════════════════════════
+   BANNER ALANI (navbar altı — boş, resim hazır)
+   ══════════════════════════════════════════ #}
+{% block banner %}{% endblock %}
+
+{# ══════════════════════════════════════════
+   FLASH MESAJLARI
+   ══════════════════════════════════════════ #}
+<main>
+  {% if flash_error %}
+    <div class="container mt-2"><div class="alert alert--error">⚠️ {{ flash_error }}</div></div>
+  {% endif %}
+  {% if flash_success %}
+    <div class="container mt-2"><div class="alert alert--success">✓ {{ flash_success }}</div></div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{# ══════════════════════════════════════════
+   FOOTER
+   ══════════════════════════════════════════ #}
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__contact">
+      {% if footer_links is defined and footer_links|length > 0 %}
+        {% for fl in footer_links %}
+          {% if fl.url %}
+            <a href="{{ fl.url }}" target="{{ fl.url starts with 'http' ? '_blank' : '_self' }}" class="footer__link">
+              {% if fl.icon %}<span class="footer__link-icon">{{ fl.icon }}</span>{% endif %}
+              {{ fl.label }}
+            </a>
+          {% else %}
+            <span class="footer__link">
+              {% if fl.icon %}<span class="footer__link-icon">{{ fl.icon }}</span>{% endif %}
+              {{ fl.label }}
+            </span>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        {% if site_settings.footer_simplex is defined and site_settings.footer_simplex %}
+          <a href="{{ site_settings.footer_simplex }}" target="_blank" class="footer__link">
+            <span class="footer__link-icon">💬</span>Simplex Destek
+          </a>
+        {% endif %}
+        {% if site_settings.footer_telegram is defined and site_settings.footer_telegram %}
+          <a href="{{ site_settings.footer_telegram }}" target="_blank" class="footer__link">
+            <span class="footer__link-icon">📡</span>Telegram
+          </a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</footer>
+
+{# ════════════════════════════════════════════
+   PWA KURULUM MODALI
+   — Sadece mobil, sadece bir kez (cookie kontrolü)
+   ════════════════════════════════════════════ #}
+{% if is_mobile and not pwa_banner_closed %}
+<div class="pwa-overlay">
+  <div class="pwa-modal">
+
+    {# Kapat butonu → /pwa/close-banner → cookie set → redirect back #}
+    <a href="/pwa/close-banner" class="pwa-modal__close" aria-label="Kapat">✕</a>
+
+    <div class="pwa-modal__icon">📲</div>
+
+    {% if is_ios %}
+      {# ── iOS / Safari ── #}
+      <h2 class="pwa-modal__title">Ana Ekrana Ekle</h2>
+      <p class="pwa-modal__sub">{{ app_name }}'i iPhone'unuza eklemek için:</p>
+      <ol class="pwa-modal__steps">
+        <li>
+          <span class="pwa-modal__step-icon">1</span>
+          <span>Tarayıcı menüsündeki <strong>Paylaş</strong> butonuna dokun&nbsp;<span class="pwa-modal__share-icon">⎙</span></span>
+        </li>
+        <li>
+          <span class="pwa-modal__step-icon">2</span>
+          <span>Listeden <strong>"Ana Ekrana Ekle"</strong> seçeneğini seç</span>
+        </li>
+        <li>
+          <span class="pwa-modal__step-icon">3</span>
+          <span>Sağ üstteki <strong>"Ekle"</strong> butonuna dokun</span>
+        </li>
+      </ol>
+    {% else %}
+      {# ── Android / Chrome ── #}
+      <h2 class="pwa-modal__title">Uygulamayı Yükle</h2>
+      <p class="pwa-modal__sub">{{ app_name }}'i cihazınıza yükleyerek daha hızlı alışveriş yapın.</p>
+      <div id="pwa-install-btn" class="pwa-modal__install-btn" style="display:none">
+        📲 Uygulamayı Yükle
+      </div>
+      <p class="pwa-modal__hint">Tarayıcı menüsünden <strong>"Ana Ekrana Ekle"</strong> seçeneğini de kullanabilirsiniz.</p>
+    {% endif %}
+
+    <a href="/pwa/close-banner" class="pwa-modal__later">Şimdi değil</a>
+  </div>
+</div>
+{% endif %}
+
+{# ── PWA JS ── #}
+<script src="/assets/js/pwa.js" defer></script>
+
+</body>
+</html>
